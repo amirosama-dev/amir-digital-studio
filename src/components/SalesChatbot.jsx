@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Bot, MessageCircle, Send, X } from 'lucide-react';
 
 const WHATSAPP_NUMBER = '201158169323';
@@ -91,6 +91,13 @@ export default function SalesChatbot({ lang = 'en' }) {
   const [loading, setLoading] = useState(false);
   const quickReplies = useMemo(() => QUICK_REPLIES[lang], [lang]);
 
+  useEffect(() => {
+    if (!open) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = previousOverflow; };
+  }, [open]);
+
   const sendMessage = async (value = input) => {
     const text = value.trim();
     if (!text || loading) return;
@@ -123,6 +130,7 @@ export default function SalesChatbot({ lang = 'en' }) {
 
   return (
     <div className={`sales-chat ${open ? 'is-open' : ''}`} dir={isAr ? 'rtl' : 'ltr'}>
+      {open && <button className="sales-chat-backdrop" type="button" aria-label={isAr ? 'إغلاق المساعد' : 'Close assistant'} onClick={() => setOpen(false)} />}
       {open && (
         <div className="sales-chat-panel" role="dialog" aria-label={isAr ? 'مساعد مبيعات AMIR' : 'AMIR sales assistant'}>
           <div className="sales-chat-head">
