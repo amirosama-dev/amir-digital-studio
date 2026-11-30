@@ -25,6 +25,7 @@ import ScrambleText from './components/ScrambleText';
 import StudioHUD from './components/StudioHUD';
 import HorizontalShowcase from './components/HorizontalShowcase';
 import ProjectBuilder from './components/ProjectBuilder';
+import SalesChatbot from './components/SalesChatbot';
 import { soundEngine } from './utils/soundEngine';
 import { CONTENT } from './data/content';
 
@@ -628,6 +629,7 @@ export default function App() {
       </div>
 
       <VideoModal video={activeVideo} onClose={() => setActiveVideo(null)} />
+      <SalesChatbot lang={lang} />
     </>
   );
 }
