@@ -1619,7 +1619,7 @@ html:has(.sales-chat.is-open), html:has(.sales-chat.is-open) body { overscroll-b
 .sales-chat-orb i:nth-child(4) { inset: -21px; animation-delay: 1.6s; }
 @keyframes sales-orb-float { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-8px) rotate(3deg); } }
 @keyframes sales-orb-ring { 0% { opacity: .75; transform: scale(.72); } 100% { opacity: 0; transform: scale(1.32); } }
-.sales-chat-panel { position: relative; z-index: 1; width: min(380px, calc(100vw - 32px)); height: min(590px, calc(100vh - 110px)); margin-bottom: 12px; display: flex; flex-direction: column; overflow: hidden; overscroll-behavior: contain; border: 1px solid rgba(var(--accent-rgb), .32); border-radius: 20px; background: rgba(12, 14, 12, .98); color: #f5f5f0; box-shadow: 0 22px 80px rgba(0,0,0,.55); backdrop-filter: blur(18px); }
+.sales-chat-panel { position: relative; z-index: 1; width: min(380px, calc(100vw - 32px)); height: min(590px, calc(100vh - 110px)); min-height: 0; margin-bottom: 12px; display: flex; flex-direction: column; overflow: hidden; overscroll-behavior: contain; border: 1px solid rgba(var(--accent-rgb), .32); border-radius: 20px; background: rgba(12, 14, 12, .98); color: #f5f5f0; box-shadow: 0 22px 80px rgba(0,0,0,.55); backdrop-filter: blur(18px); }
 .sales-chat-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 17px; border-bottom: 1px solid rgba(255,255,255,.08); }
 .sales-chat-head strong, .sales-chat-head span { display: block; }
 .sales-chat-head strong { color: var(--accent); letter-spacing: .12em; font-size: 12px; }

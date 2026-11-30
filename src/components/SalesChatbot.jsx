@@ -144,7 +144,7 @@ export default function SalesChatbot({ lang = 'en' }) {
     <div className={`sales-chat ${open ? 'is-open' : ''}`} dir={isAr ? 'rtl' : 'ltr'}>
       {open && <button className="sales-chat-backdrop" type="button" aria-label={isAr ? 'إغلاق المساعد' : 'Close assistant'} onClick={() => setOpen(false)} />}
       {open && (
-        <div className="sales-chat-panel" role="dialog" aria-label={isAr ? 'مساعد مبيعات AMIR' : 'AMIR sales assistant'}>
+        <div className="sales-chat-panel" role="dialog" aria-label={isAr ? 'مساعد مبيعات AMIR' : 'AMIR sales assistant'} onWheel={(event) => event.stopPropagation()} onTouchMove={(event) => event.stopPropagation()}>
           <div className="sales-chat-head">
             <div><strong>AMIR AI</strong><span>{isAr ? 'مساعد المبيعات' : 'Sales assistant'}</span></div>
             <button type="button" onClick={() => setOpen(false)} aria-label="Close"><X size={17} /></button>
