@@ -16,16 +16,21 @@ export default async function handler(req, res) {
     const input = `${SYSTEM_PROMPT}\n\n${conversation}\nClient: ${message}`.trim();
     let lastError = 'Gemini request failed.';
     for (const model of ['gemini-3.8-flash', 'gemini-3.5-flash-lite']) {
-      const response = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-        body: JSON.stringify({ model, input, store: false }),
-      });
-      const data = await response.json();
-      if (response.ok) {
-        return res.status(200).json({ reply: data?.output_text || data?.steps?.filter((step) => step.type === 'message').map((step) => step.content || '').join('').trim() || 'ممكن توضّحلي نوع المشروع أكثر؟' });
+      try {
+        const response = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+          body: JSON.stringify({ model, input, store: false }),
+          signal: AbortSignal.timeout(8000),
+        });
+        const data = await response.json();
+        if (response.ok) {
+          return res.status(200).json({ reply: data?.output_text || data?.steps?.filter((step) => step.type === 'message').map((step) => step.content || '').join('').trim() || 'ممكن توضّحلي نوع المشروع أكثر؟' });
+        }
+        lastError = data?.error?.message || lastError;
+      } catch (error) {
+        lastError = error.name === 'TimeoutError' ? `${model} timed out` : error.message || lastError;
       }
-      lastError = data?.error?.message || lastError;
     }
     return res.status(502).json({ error: lastError });
   } catch (error) {
