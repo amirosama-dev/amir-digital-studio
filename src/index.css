@@ -1604,8 +1604,8 @@ footer {
 }
 
 /* Sales assistant */
-.sales-chat { position: fixed; z-index: 80; right: 28px; bottom: 28px; font-family: 'Cairo', sans-serif; }
-html[dir='rtl'] .sales-chat { right: auto; left: 28px; }
+.sales-chat { position: fixed; z-index: 80; right: 30px; top: 50%; transform: translateY(-50%); font-family: 'Cairo', sans-serif; }
+html[dir='rtl'] .sales-chat { right: auto; left: 30px; }
 .sales-chat-backdrop { position: fixed; z-index: -1; inset: 0; border: 0; background: rgba(0,0,0,.54); backdrop-filter: blur(3px); cursor: default; }
 .sales-chat-launcher { position: relative; display: inline-flex; align-items: center; gap: 10px; border: 0; border-radius: 999px; background: transparent; color: #fff; padding: 0; cursor: pointer; font: 700 13px 'Cairo', sans-serif; filter: drop-shadow(0 14px 25px rgba(0,0,0,.38)); }
 .sales-chat-launcher-label { display: flex; flex-direction: column; gap: 1px; max-width: 120px; padding: 7px 11px; border: 1px solid rgba(255,255,255,.14); border-radius: 12px; background: rgba(12,14,12,.82); color: #f3f5ed; box-shadow: 0 8px 24px rgba(0,0,0,.25); white-space: nowrap; text-align: start; backdrop-filter: blur(12px); }
