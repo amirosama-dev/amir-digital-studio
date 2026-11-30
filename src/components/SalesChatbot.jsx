@@ -29,6 +29,14 @@ function includesAny(value, words) {
   return words.some((word) => value.includes(word));
 }
 
+function detectReplyLanguage(value, fallback = 'ar') {
+  const arabicLetters = (value.match(/[\u0600-\u06ff]/g) || []).length;
+  const latinLetters = (value.match(/[A-Za-z]/g) || []).length;
+  if (arabicLetters === 0 && latinLetters > 0) return 'en';
+  if (arabicLetters > 0) return 'ar';
+  return fallback;
+}
+
 function buildOfflineReply(input, lang) {
   const isAr = lang === 'ar';
   const text = input.toLowerCase();
@@ -86,6 +94,7 @@ export default function SalesChatbot({ lang = 'en' }) {
   const sendMessage = async (value = input) => {
     const text = value.trim();
     if (!text || loading) return;
+    const replyLang = detectReplyLanguage(text, lang);
     setInput('');
     setMessages((items) => [...items, { role: 'user', text }]);
     setLoading(true);
@@ -96,15 +105,15 @@ export default function SalesChatbot({ lang = 'en' }) {
         const response = await fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message: text, lang }),
+          body: JSON.stringify({ message: text, lang: replyLang }),
         });
         if (!response.ok) throw new Error('Chat endpoint failed');
         const data = await response.json();
         reply = data.reply || data.decision?.reply_text_chat || '';
       }
-      setMessages((items) => [...items, { role: 'bot', text: reply || buildOfflineReply(text, lang) }]);
+      setMessages((items) => [...items, { role: 'bot', text: reply || buildOfflineReply(text, replyLang) }]);
     } catch {
-      setMessages((items) => [...items, { role: 'bot', text: buildOfflineReply(text, lang) }]);
+      setMessages((items) => [...items, { role: 'bot', text: buildOfflineReply(text, replyLang) }]);
     } finally {
       setLoading(false);
     }
