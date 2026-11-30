@@ -12,15 +12,15 @@ export default async function handler(req, res) {
   try {
     const { message, history = [] } = req.body || {};
     if (!message || typeof message !== 'string') return res.status(400).json({ error: 'Message is required.' });
-    const contents = [...history.slice(-8), { role: 'user', parts: [{ text: message }] }];
-    const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent', {
+    const conversation = history.slice(-8).map((turn) => `${turn.role === 'model' ? 'Assistant' : 'Client'}: ${turn.parts?.[0]?.text || turn.text || ''}`).join('\n');
+    const response = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-      body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] }, contents, generationConfig: { temperature: 0.65, maxOutputTokens: 500 } }),
+      body: JSON.stringify({ model: 'gemini-3.8-flash', input: `${SYSTEM_PROMPT}\n\n${conversation}\nClient: ${message}`.trim(), store: false }),
     });
     const data = await response.json();
     if (!response.ok) return res.status(502).json({ error: data?.error?.message || 'Gemini request failed.' });
-    return res.status(200).json({ reply: data?.candidates?.[0]?.content?.parts?.map((part) => part.text || '').join('').trim() || 'ممكن توضّحلي نوع المشروع أكثر؟' });
+    return res.status(200).json({ reply: data?.output_text || data?.steps?.filter((step) => step.type === 'message').map((step) => step.content || '').join('').trim() || 'ممكن توضّحلي نوع المشروع أكثر؟' });
   } catch (error) {
     return res.status(500).json({ error: error.message || 'Chat request failed.' });
   }
