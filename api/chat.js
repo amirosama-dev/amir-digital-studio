@@ -25,7 +25,15 @@ export default async function handler(req, res) {
         });
         const data = await response.json();
         if (response.ok) {
-          return res.status(200).json({ reply: data?.output_text || data?.steps?.filter((step) => step.type === 'message').map((step) => step.content || '').join('').trim() || 'ممكن توضّحلي نوع المشروع أكثر؟' });
+          const outputItems = data?.output || data?.steps || [];
+          const reply = data?.output_text || outputItems.map((step) => {
+            if (typeof step === 'string') return step;
+            if (typeof step?.content === 'string') return step.content;
+            if (typeof step?.text === 'string') return step.text;
+            if (Array.isArray(step?.content)) return step.content.map((part) => part.text || '').join('');
+            return '';
+          }).join('').trim();
+          return res.status(200).json({ reply: reply || 'ممكن توضّحلي نوع المشروع أكثر؟' });
         }
         lastError = data?.error?.message || lastError;
       } catch (error) {
