@@ -13,14 +13,21 @@ export default async function handler(req, res) {
     const { message, history = [] } = req.body || {};
     if (!message || typeof message !== 'string') return res.status(400).json({ error: 'Message is required.' });
     const conversation = history.slice(-8).map((turn) => `${turn.role === 'model' ? 'Assistant' : 'Client'}: ${turn.parts?.[0]?.text || turn.text || ''}`).join('\n');
-    const response = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-      body: JSON.stringify({ model: 'gemini-3.8-flash', input: `${SYSTEM_PROMPT}\n\n${conversation}\nClient: ${message}`.trim(), store: false }),
-    });
-    const data = await response.json();
-    if (!response.ok) return res.status(502).json({ error: data?.error?.message || 'Gemini request failed.' });
-    return res.status(200).json({ reply: data?.output_text || data?.steps?.filter((step) => step.type === 'message').map((step) => step.content || '').join('').trim() || 'ممكن توضّحلي نوع المشروع أكثر؟' });
+    const input = `${SYSTEM_PROMPT}\n\n${conversation}\nClient: ${message}`.trim();
+    let lastError = 'Gemini request failed.';
+    for (const model of ['gemini-3.8-flash', 'gemini-3.5-flash-lite']) {
+      const response = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+        body: JSON.stringify({ model, input, store: false }),
+      });
+      const data = await response.json();
+      if (response.ok) {
+        return res.status(200).json({ reply: data?.output_text || data?.steps?.filter((step) => step.type === 'message').map((step) => step.content || '').join('').trim() || 'ممكن توضّحلي نوع المشروع أكثر؟' });
+      }
+      lastError = data?.error?.message || lastError;
+    }
+    return res.status(502).json({ error: lastError });
   } catch (error) {
     return res.status(500).json({ error: error.message || 'Chat request failed.' });
   }
