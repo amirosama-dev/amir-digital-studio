@@ -629,7 +629,7 @@ export default function App() {
       </div>
 
       <VideoModal video={activeVideo} onClose={() => setActiveVideo(null)} />
-      <SalesChatbot lang={lang} />
+      <SalesChatbot lang="ar" />
     </>
   );
 }

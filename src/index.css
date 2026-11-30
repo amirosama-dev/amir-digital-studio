@@ -1604,10 +1604,18 @@ footer {
 }
 
 /* Sales assistant */
-.sales-chat { position: fixed; z-index: 80; right: 24px; bottom: 24px; font-family: 'Cairo', sans-serif; }
-html[dir='rtl'] .sales-chat { right: auto; left: 24px; }
-.sales-chat-launcher { display: inline-flex; align-items: center; gap: 9px; border: 1px solid rgba(var(--accent-rgb), .65); border-radius: 999px; background: #11130d; color: #fff; padding: 13px 17px; box-shadow: 0 16px 50px rgba(0,0,0,.35); cursor: pointer; font: 700 13px 'Cairo', sans-serif; }
-.sales-chat-launcher:hover { background: var(--accent); color: #080a06; transform: translateY(-2px); }
+.sales-chat { position: fixed; z-index: 80; right: 28px; top: 46%; transform: translateY(-50%); font-family: 'Cairo', sans-serif; }
+html[dir='rtl'] .sales-chat { right: auto; left: 28px; }
+.sales-chat-launcher { position: relative; display: inline-flex; align-items: center; gap: 10px; border: 0; border-radius: 999px; background: transparent; color: #fff; padding: 0; cursor: pointer; font: 700 13px 'Cairo', sans-serif; filter: drop-shadow(0 14px 25px rgba(0,0,0,.38)); }
+.sales-chat-launcher-label { max-width: 0; overflow: hidden; white-space: nowrap; opacity: 0; transition: max-width .35s ease, opacity .25s ease, padding .35s ease; }
+.sales-chat-launcher:hover .sales-chat-launcher-label, .sales-chat-launcher:focus-visible .sales-chat-launcher-label { max-width: 120px; opacity: 1; padding-inline-end: 4px; }
+.sales-chat-orb { position: relative; display: grid; place-items: center; width: 64px; height: 64px; border: 1px solid rgba(var(--accent-rgb), .65); border-radius: 50%; background: radial-gradient(circle at 33% 25%, #ecffc0 0 6%, #c8ff00 14%, #27330a 44%, #0d100a 72%); box-shadow: 0 0 0 7px rgba(var(--accent-rgb), .08), 0 0 32px rgba(var(--accent-rgb), .32), inset 0 0 22px rgba(255,255,255,.22); animation: sales-orb-float 3.2s ease-in-out infinite; }
+.sales-chat-orb-core { position: relative; z-index: 2; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: #0b0d08; background: rgba(255,255,255,.75); box-shadow: 0 0 15px rgba(255,255,255,.65); }
+.sales-chat-orb i { position: absolute; inset: -7px; border: 1px solid rgba(var(--accent-rgb), .34); border-radius: 50%; animation: sales-orb-ring 2.4s ease-out infinite; }
+.sales-chat-orb i:nth-child(3) { inset: -14px; animation-delay: .8s; }
+.sales-chat-orb i:nth-child(4) { inset: -21px; animation-delay: 1.6s; }
+@keyframes sales-orb-float { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-8px) rotate(3deg); } }
+@keyframes sales-orb-ring { 0% { opacity: .75; transform: scale(.72); } 100% { opacity: 0; transform: scale(1.32); } }
 .sales-chat-panel { width: min(380px, calc(100vw - 32px)); height: min(590px, calc(100vh - 110px)); margin-bottom: 12px; display: flex; flex-direction: column; overflow: hidden; border: 1px solid rgba(var(--accent-rgb), .32); border-radius: 20px; background: rgba(12, 14, 12, .97); color: #f5f5f0; box-shadow: 0 22px 80px rgba(0,0,0,.55); backdrop-filter: blur(18px); }
 .sales-chat-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 17px; border-bottom: 1px solid rgba(255,255,255,.08); }
 .sales-chat-head strong, .sales-chat-head span { display: block; }
@@ -1627,4 +1635,4 @@ html[dir='rtl'] .sales-chat { right: auto; left: 24px; }
 .sales-chat-form button { width: 39px; border: 0; border-radius: 12px; background: var(--accent); color: #0b0d08; cursor: pointer; }
 .sales-chat-whatsapp { display: flex; align-items: center; justify-content: center; gap: 7px; margin: 0 13px 13px; padding: 10px; border-radius: 11px; background: #173d28; color: #d7ffe4; font-size: 11px; text-decoration: none; }
 .sales-chat-whatsapp:hover { background: #1f5838; }
-@media (max-width: 600px) { .sales-chat, html[dir='rtl'] .sales-chat { right: 12px; left: 12px; bottom: 12px; } .sales-chat-launcher { margin-inline-start: auto; } .sales-chat-panel { width: 100%; height: min(590px, calc(100vh - 95px)); } }
+@media (max-width: 600px) { .sales-chat, html[dir='rtl'] .sales-chat { right: 16px; left: auto; top: auto; bottom: 22px; transform: none; } html[dir='rtl'] .sales-chat { left: 16px; right: auto; } .sales-chat-launcher { margin-inline-start: auto; } .sales-chat-panel { width: calc(100vw - 32px); height: min(590px, calc(100vh - 95px)); } }

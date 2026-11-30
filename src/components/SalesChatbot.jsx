@@ -21,8 +21,8 @@ const SHOWCASES = {
 };
 
 const QUICK_REPLIES = {
-  ar: ['أسعار المواقع', 'وريني الأعمال', 'متجر عطور', 'كلمني على واتساب'],
-  en: ['Website prices', 'Show me the work', 'Perfume store', 'Talk on WhatsApp'],
+  ar: ['اعرف الخدمات', 'وريني الأعمال', 'عندي مشروع', 'كلمني على واتساب'],
+  en: ['Explore services', 'Show me the work', 'I have a project', 'Talk on WhatsApp'],
 };
 
 function includesAny(value, words) {
@@ -50,6 +50,12 @@ function buildOfflineReply(input, lang) {
     return isAr
       ? `الباقات المبدئية (${currency}):\n• مينيو QR تفاعلي: 2,500–3,800 ج.م / $75–110 — خلال 48 ساعة\n• موقع عيادة أو مركز سيارات: 4,500–7,500 ج.م / $130–220 — 3–5 أيام\n• متجر عطور أو مجوهرات: 6,000–9,500 ج.م / $175–280 — 5–8 أيام\n• إعلان موشن: 1,200–2,200 ج.م / $40–75 — 24–48 ساعة\n\nالدفع 50% بداية و50% عند التسليم، وفيه خصم 15% عند جمع أكثر من خدمة.`
       : `Starting packages (${currency}):\n• Interactive QR menu: EGP 2,500–3,800 / $75–110 — 48 hours\n• Clinic or car-center website: EGP 4,500–7,500 / $130–220 — 3–5 days\n• Perfume or jewelry store: EGP 6,000–9,500 / $175–280 — 5–8 days\n• Motion ad: EGP 1,200–2,200 / $40–75 — 24–48 hours\n\nPayment is 50% to start and 50% on delivery, with 15% off for bundled services.`;
+  }
+
+  if (includesAny(text, ['خدم', 'services', 'service', 'مشروع', 'project'])) {
+    return isAr
+      ? 'أقدر أساعدك في متجر عطور أو مجوهرات، موقع عيادة أو مركز سيارات، مينيو QR تفاعلي، أو إعلان موشن جرافيك. احكيلي نشاطك والهدف اللي عايز توصله، وأنا أرشحلك التجربة المناسبة.'
+      : 'I can help with a perfume or jewelry store, a clinic or automotive website, an interactive QR menu, or a cinematic motion ad. Tell me your niche and goal, and I will recommend the right experience.';
   }
 
   if (includesAny(text, ['عطر', 'مجوهر', 'perfume', 'jewelry', 'store', 'متجر'])) {
@@ -128,7 +134,8 @@ export default function SalesChatbot({ lang = 'en' }) {
         </div>
       )}
       <button className="sales-chat-launcher" type="button" onClick={() => setOpen((value) => !value)} aria-label={isAr ? 'افتح مساعد المبيعات' : 'Open sales assistant'}>
-        {open ? <X size={20} /> : <Bot size={21} />}<span>{isAr ? 'اسأل المساعد' : 'Ask AI'}</span>
+        <span className="sales-chat-orb" aria-hidden="true"><span className="sales-chat-orb-core">{open ? <X size={19} /> : <Bot size={20} />}</span><i /><i /><i /></span>
+        <span className="sales-chat-launcher-label">{isAr ? 'اسأل المساعد' : 'Ask AI'}</span>
       </button>
     </div>
   );
