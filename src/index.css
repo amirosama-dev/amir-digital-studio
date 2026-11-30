@@ -1607,8 +1607,9 @@ footer {
 .sales-chat { position: fixed; z-index: 80; right: 28px; top: 46%; transform: translateY(-50%); font-family: 'Cairo', sans-serif; }
 html[dir='rtl'] .sales-chat { right: auto; left: 28px; }
 .sales-chat-launcher { position: relative; display: inline-flex; align-items: center; gap: 10px; border: 0; border-radius: 999px; background: transparent; color: #fff; padding: 0; cursor: pointer; font: 700 13px 'Cairo', sans-serif; filter: drop-shadow(0 14px 25px rgba(0,0,0,.38)); }
-.sales-chat-launcher-label { max-width: 0; overflow: hidden; white-space: nowrap; opacity: 0; transition: max-width .35s ease, opacity .25s ease, padding .35s ease; }
-.sales-chat-launcher:hover .sales-chat-launcher-label, .sales-chat-launcher:focus-visible .sales-chat-launcher-label { max-width: 120px; opacity: 1; padding-inline-end: 4px; }
+.sales-chat-launcher-label { display: flex; flex-direction: column; gap: 1px; max-width: 120px; padding: 7px 11px; border: 1px solid rgba(255,255,255,.14); border-radius: 12px; background: rgba(12,14,12,.82); color: #f3f5ed; box-shadow: 0 8px 24px rgba(0,0,0,.25); white-space: nowrap; text-align: start; backdrop-filter: blur(12px); }
+.sales-chat-launcher-label b { color: var(--accent); font-size: 11px; letter-spacing: .08em; }
+.sales-chat-launcher-label small { color: #a7aca0; font: 700 8px 'JetBrains Mono', monospace; letter-spacing: .13em; }
 .sales-chat-orb { position: relative; display: grid; place-items: center; width: 64px; height: 64px; border: 1px solid rgba(var(--accent-rgb), .65); border-radius: 50%; background: radial-gradient(circle at 33% 25%, #ecffc0 0 6%, #c8ff00 14%, #27330a 44%, #0d100a 72%); box-shadow: 0 0 0 7px rgba(var(--accent-rgb), .08), 0 0 32px rgba(var(--accent-rgb), .32), inset 0 0 22px rgba(255,255,255,.22); animation: sales-orb-float 3.2s ease-in-out infinite; }
 .sales-chat-orb-core { position: relative; z-index: 2; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: #0b0d08; background: rgba(255,255,255,.75); box-shadow: 0 0 15px rgba(255,255,255,.65); }
 .sales-chat-orb i { position: absolute; inset: -7px; border: 1px solid rgba(var(--accent-rgb), .34); border-radius: 50%; animation: sales-orb-ring 2.4s ease-out infinite; }

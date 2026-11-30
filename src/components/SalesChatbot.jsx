@@ -99,7 +99,7 @@ export default function SalesChatbot({ lang = 'en' }) {
     setMessages((items) => [...items, { role: 'user', text }]);
     setLoading(true);
     try {
-      const endpoint = import.meta.env.VITE_SALES_AGENT_API;
+      const endpoint = import.meta.env.VITE_SALES_AGENT_API || '/api/chat';
       let reply = '';
       if (endpoint) {
         const response = await fetch(endpoint, {
@@ -144,7 +144,7 @@ export default function SalesChatbot({ lang = 'en' }) {
       )}
       <button className="sales-chat-launcher" type="button" onClick={() => setOpen((value) => !value)} aria-label={isAr ? 'افتح مساعد المبيعات' : 'Open sales assistant'}>
         <span className="sales-chat-orb" aria-hidden="true"><span className="sales-chat-orb-core">{open ? <X size={19} /> : <Bot size={20} />}</span><i /><i /><i /></span>
-        <span className="sales-chat-launcher-label">{isAr ? 'اسأل المساعد' : 'Ask AI'}</span>
+        <span className="sales-chat-launcher-label"><b>{isAr ? 'للمساعدة' : 'FOR HELP'}</b><small>{isAr ? 'مساعد AMIR' : 'AMIR ASSISTANT'}</small></span>
       </button>
     </div>
   );
