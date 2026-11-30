@@ -93,9 +93,21 @@ export default function SalesChatbot({ lang = 'en' }) {
 
   useEffect(() => {
     if (!open) return undefined;
-    const previousOverflow = document.body.style.overflow;
+    const previousBodyOverflow = document.body.style.overflow;
+    const previousHtmlOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = previousOverflow; };
+    document.documentElement.style.overflow = 'hidden';
+    const stopBackgroundScroll = (event) => {
+      if (!event.target.closest('.sales-chat-panel')) event.preventDefault();
+    };
+    window.addEventListener('wheel', stopBackgroundScroll, { passive: false });
+    window.addEventListener('touchmove', stopBackgroundScroll, { passive: false });
+    return () => {
+      document.body.style.overflow = previousBodyOverflow;
+      document.documentElement.style.overflow = previousHtmlOverflow;
+      window.removeEventListener('wheel', stopBackgroundScroll);
+      window.removeEventListener('touchmove', stopBackgroundScroll);
+    };
   }, [open]);
 
   const sendMessage = async (value = input) => {
