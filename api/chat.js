@@ -13,7 +13,7 @@ export default async function handler(req, res) {
     const { message, history = [] } = req.body || {};
     if (!message || typeof message !== 'string') return res.status(400).json({ error: 'Message is required.' });
     const contents = [...history.slice(-8), { role: 'user', parts: [{ text: message }] }];
-    const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', {
+    const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
       body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] }, contents, generationConfig: { temperature: 0.65, maxOutputTokens: 500 } }),
