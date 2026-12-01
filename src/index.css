@@ -59,7 +59,7 @@ body {
   pointer-events: none;
 }
 
-/* Dynamic Ambient Glow */
+/* Dynamic Luxury Studio Volumetric Backdrop */
 .ambient-backdrop {
   position: fixed;
   inset: 0;
@@ -67,14 +67,24 @@ body {
   pointer-events: none;
   background:
     radial-gradient(
-      950px circle at 76% 18%,
-      rgba(var(--accent-rgb), 0.14),
-      transparent 60%
+      980px circle at 74% 20%,
+      rgba(var(--accent-rgb), 0.16),
+      transparent 58%
     ),
     radial-gradient(
-      760px circle at 14% 82%,
-      rgba(var(--accent-rgb), 0.09),
-      transparent 60%
+      760px circle at 18% 78%,
+      rgba(232, 207, 160, 0.09),
+      transparent 58%
+    ),
+    radial-gradient(
+      620px circle at 50% 100%,
+      rgba(var(--accent-rgb), 0.08),
+      transparent 65%
+    ),
+    radial-gradient(
+      120% 100% at 50% 50%,
+      transparent 52%,
+      rgba(3, 3, 6, 0.72) 100%
     );
   transition: background 0.7s ease;
 }

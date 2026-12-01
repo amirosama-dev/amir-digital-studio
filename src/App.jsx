@@ -34,7 +34,7 @@ import { CONTENT } from './data/content';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const INTRO_SESSION_KEY = 'amir_intro_seen_v1';
+const INTRO_SESSION_KEY = 'amir_intro_seen_v2';
 
 function hasSeenIntroInSession() {
   try {
