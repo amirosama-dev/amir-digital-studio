@@ -51,7 +51,7 @@ export default function ScrambleText({ text, trigger = true, className = '' }) {
   }, [text, trigger]);
 
   return (
-    <span className={className} onMouseEnter={runDecode}>
+    <span className={className}>
       {display}
     </span>
   );
