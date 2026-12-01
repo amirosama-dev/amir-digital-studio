@@ -39,20 +39,25 @@ function sampleWordPoints(text, count = 2800) {
   return out;
 }
 
-export default function Intro3D({ onComplete, accentHex = '#C8FF00' }) {
+export default function Intro3D({ onComplete, accentHex = '#C8FF00', lang = 'en' }) {
+  const isAr = lang === 'ar';
   const canvasRef = useRef(null);
   const accentHexRef = useRef(accentHex);
   accentHexRef.current = accentHex;
 
+  const p1Label = isAr ? '01 // تهيئة الاستوديو الرقمي' : '01 // AMIR DIGITAL STUDIO';
+  const p2Label = isAr ? '02 // مواقع تبيع • إعلانات تجيب عملاء' : '02 // WEBSITES THAT SELL • ADS THAT CONVERT';
+  const p3Label = isAr ? '03 // جاهز نستكشف أعمالنا' : '03 // ENTERING LIVE SHOWCASE';
+
   const [pct, setPct] = useState(0);
-  const [phaseLabel, setPhaseLabel] = useState('01 // HYPERSPACE WARP TUNNEL');
+  const [phaseLabel, setPhaseLabel] = useState(p1Label);
   const [showSubtitle, setShowSubtitle] = useState(false);
   const [exiting, setExiting] = useState(false);
   const [unmounted, setUnmounted] = useState(false);
 
   const finishedRef = useRef(false);
   const lastPctRef = useRef(0);
-  const lastPhaseRef = useRef('01 // HYPERSPACE WARP TUNNEL');
+  const lastPhaseRef = useRef(p1Label);
   const subtitleShownRef = useRef(false);
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
@@ -205,8 +210,8 @@ export default function Intro3D({ onComplete, accentHex = '#C8FF00' }) {
 
     const clock = new THREE.Clock();
     let raf = 0;
-    const TOTAL = isMobile ? 4.8 : 6.8;
-    const timeScale = 6.8 / TOTAL;
+    const TOTAL = 3.85;
+    const timeScale = 1;
 
     const easeOutExpo = (x) => (x >= 1 ? 1 : 1 - Math.pow(2, -10 * x));
     const easeInOutCubic = (x) =>
@@ -227,24 +232,22 @@ export default function Intro3D({ onComplete, accentHex = '#C8FF00' }) {
       }
 
       const nextPhase =
-        t < 1.65
-          ? '01 // HYPERSPACE WARP TUNNEL'
-          : t < 3.65
-            ? '02 // MATERIALIZING AMIR 3D'
-            : t < 5.65
-              ? '03 // AMIR DIGITAL STUDIO'
-              : '04 // LAUNCHING EXPERIENCE';
+        t < 1.25
+          ? p1Label
+          : t < 2.9
+            ? p2Label
+            : p3Label;
       if (nextPhase !== lastPhaseRef.current) {
         lastPhaseRef.current = nextPhase;
         setPhaseLabel(nextPhase);
       }
 
-      if (t >= 3.65 && !subtitleShownRef.current) {
+      if (t >= 1.75 && !subtitleShownRef.current) {
         subtitleShownRef.current = true;
         setShowSubtitle(true);
       }
 
-      const tunnelSpeed = t > 5.65 ? 1.05 : t > 3.5 ? 0.22 : 0.42;
+      const tunnelSpeed = t > 3.1 ? 1.15 : t > 1.8 ? 0.24 : 0.48;
       for (const r of rings) {
         r.position.z += tunnelSpeed;
         r.rotation.z += 0.007;
@@ -252,7 +255,7 @@ export default function Intro3D({ onComplete, accentHex = '#C8FF00' }) {
       }
 
       const sArr = starGeo.attributes.position.array;
-      const starSpeed = t > 5.65 ? 1.75 : t > 3.5 ? 0.32 : 0.62;
+      const starSpeed = t > 3.1 ? 1.85 : t > 1.8 ? 0.34 : 0.68;
       for (let i = 0; i < starCount; i++) {
         sArr[i * 3 + 2] += starSpeed;
         if (sArr[i * 3 + 2] > 11) sArr[i * 3 + 2] = -60;
@@ -261,34 +264,34 @@ export default function Intro3D({ onComplete, accentHex = '#C8FF00' }) {
 
       const posAttr = morphGeo.attributes.position.array;
       const baseZ = isMobile ? 12.2 : 10.8;
-      if (t < 5.68) {
-        const morphT = easeOutExpo(Math.min(1, Math.max(0, (t - 1.15) / 2.35)));
+      if (t < 3.1) {
+        const morphT = easeOutExpo(Math.min(1, Math.max(0, (t - 0.55) / 1.45)));
         for (let i = 0; i < pCount * 3; i++) {
           posAttr[i] = startPositions[i] + (targetPositions[i] - startPositions[i]) * morphT;
         }
-        const holdFactor = Math.min(1, Math.max(0, (t - 2.6) / 1.0));
-        morphPoints.rotation.y = Math.sin(t * 1.15) * 0.28 * holdFactor;
-        morphPoints.rotation.x = Math.cos(t * 0.85) * 0.09 * holdFactor;
-        camera.position.z = baseZ - holdFactor * 1.15;
+        const holdFactor = Math.min(1, Math.max(0, (t - 1.5) / 0.8));
+        morphPoints.rotation.y = Math.sin(t * 1.4) * 0.24 * holdFactor;
+        morphPoints.rotation.x = Math.cos(t * 0.95) * 0.08 * holdFactor;
+        camera.position.z = baseZ - holdFactor * 1.1;
       } else {
-        const burstT = Math.min(1, (t - 5.68) / 1.05);
+        const burstT = Math.min(1, (t - 3.1) / 0.72);
         const e = easeInOutCubic(burstT);
         for (let i = 0; i < pCount; i++) {
-          posAttr[i * 3] += burstVelocities[i * 3] * dt * (1 + e * 2.5);
-          posAttr[i * 3 + 1] += burstVelocities[i * 3 + 1] * dt * (1 + e * 2.5);
-          posAttr[i * 3 + 2] += burstVelocities[i * 3 + 2] * dt * (1.2 + e * 3.4);
+          posAttr[i * 3] += burstVelocities[i * 3] * dt * (1.2 + e * 2.8);
+          posAttr[i * 3 + 1] += burstVelocities[i * 3 + 1] * dt * (1.2 + e * 2.8);
+          posAttr[i * 3 + 2] += burstVelocities[i * 3 + 2] * dt * (1.4 + e * 3.6);
         }
         shockRing.scale.setScalar(1 + e * 28);
         shockMat.opacity = (1 - e) * 0.95;
         camera.fov = (isMobile ? 72 : 60) + e * 52;
-        camera.position.z = baseZ - 1.15 - e * 6.5;
+        camera.position.z = baseZ - 1.1 - e * 6.5;
         camera.updateProjectionMatrix();
       }
       morphGeo.attributes.position.needsUpdate = true;
 
       renderer.render(scene, camera);
 
-      if (rawT >= TOTAL && !finishedRef.current) {
+      if (rawT >= 3.85 && !finishedRef.current) {
         finishIntro();
       }
     };
@@ -313,22 +316,24 @@ export default function Intro3D({ onComplete, accentHex = '#C8FF00' }) {
   if (unmounted) return null;
 
   return (
-    <div className={`intro-3d-overlay ${exiting ? 'exiting' : ''}`} role="presentation">
+    <div className={`intro-3d-overlay ${exiting ? 'exiting' : ''}`} role="presentation" dir={isAr ? 'rtl' : 'ltr'}>
       <canvas ref={canvasRef} className="intro-3d-canvas" />
 
       <div className="intro-3d-hud">
         <div className="intro-3d-top">
           <span className="intro-3d-badge">
             <span className="pulse-dot" />
-            AMIR STUDIO // WEBGL 3D PRESENTATION
+            {isAr ? 'استوديو أمير الرقمي • القاهرة والخليج' : 'AMIR DIGITAL STUDIO • CAIRO & GULF'}
           </span>
           <button className="intro-skip-btn" onClick={finishIntro}>
-            SKIP INTRO ⏭
+            {isAr ? 'تخطي المقدمة ⏭' : 'SKIP INTRO ⏭'}
           </button>
         </div>
 
         <div className={`intro-center-tagline ${showSubtitle ? 'visible' : ''}`}>
-          DIGITAL STUDIO • 3D WEB • CINEMA MOTION
+          {isAr
+            ? 'مواقع تبيع لبراندك • إعلانات توقّف السكرول'
+            : 'WEBSITES THAT SELL • ADS THAT STOP THE SCROLL'}
         </div>
 
         <div className="intro-3d-bottom">
@@ -339,7 +344,11 @@ export default function Intro3D({ onComplete, accentHex = '#C8FF00' }) {
           <div className="intro-bar-track">
             <div className="intro-bar-fill" style={{ width: `${pct}%` }} />
           </div>
-          <p className="intro-subline">WEB ARCHITECTURE • 3D MOTION • CINEMA PRODUCTION</p>
+          <p className="intro-subline">
+            {isAr
+              ? 'متاجر فاخرة • عيادات ومراكز سيارات • مينيو QR • إعلانات موشن'
+              : 'LUXURY STORES • CLINICS & AUTO • QR MENUS • MOTION ADS'}
+          </p>
         </div>
       </div>
     </div>

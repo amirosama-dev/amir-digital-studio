@@ -8,12 +8,15 @@ import {
   Box,
   Code2,
   Film,
-  MousePointerClick,
   Menu,
   X,
   MessageCircle,
   Youtube,
   ExternalLink,
+  XCircle,
+  CheckCircle2,
+  MapPin,
+  Sparkles,
 } from 'lucide-react';
 import Intro3D from './components/Intro3D';
 import Scene3D from './components/Scene3D';
@@ -226,12 +229,18 @@ export default function App() {
 
   const statementWords = t.statement.split(' ');
 
+  const buildWaLink = (enText, arText) => {
+    const text = lang === 'ar' ? arText : enText;
+    return `https://wa.me/201158169323?text=${encodeURIComponent(text)}`;
+  };
+
   return (
     <>
       {showIntro && (
         <Intro3D
           key={introKey}
           accentHex={accent}
+          lang={lang}
           onComplete={handleIntroComplete}
         />
       )}
@@ -259,9 +268,9 @@ export default function App() {
           </a>
 
           <nav className="nav-links" aria-label="Primary Navigation">
+            <a href="#problems">{t.nav.problems}</a>
             <a href="#work">{t.nav.work}</a>
             <a href="#videos">{t.nav.videos}</a>
-            <a href="#services">{t.nav.services}</a>
             <a href="#process">{t.nav.process}</a>
             <a href="#contact">{t.nav.contact}</a>
           </nav>
@@ -313,9 +322,9 @@ export default function App() {
             onClick={(e) => e.stopPropagation()}
             aria-label="Mobile Navigation"
           >
+            <a href="#problems" onClick={handleNavClick}>{t.nav.problems}</a>
             <a href="#work" onClick={handleNavClick}>{t.nav.work}</a>
             <a href="#videos" onClick={handleNavClick}>{t.nav.videos}</a>
-            <a href="#services" onClick={handleNavClick}>{t.nav.services}</a>
             <a href="#process" onClick={handleNavClick}>{t.nav.process}</a>
             <a href="#contact" onClick={handleNavClick}>{t.nav.contact}</a>
             <a href="#contact" className="btn-primary" style={{ justifyContent: 'center', marginTop: 8 }} onClick={handleNavClick}>
@@ -325,18 +334,11 @@ export default function App() {
           </nav>
         </div>
 
-        {/* UNOBSTRUCTED 3D HERO STAGE */}
+        {/* CLEAR VALUE-PROP HERO + FOUNDER TRUST CARD */}
         <section id="top" className="hero">
-          <div className="container hero-open-layout">
+          <div className="container hero-split-layout">
             <div className="hero-copy">
               <div className="status-pill hero-anim">
-                <img
-                  src="/assets/amir_avatar.webp"
-                  alt="Amir Osama"
-                  className="status-avatar"
-                  width="30"
-                  height="30"
-                />
                 <span className="pulse-dot" />
                 <span>{t.hero.status}</span>
               </div>
@@ -355,25 +357,38 @@ export default function App() {
 
               <p className="hero-subtitle hero-anim">{t.hero.subtitle}</p>
 
+              {t.hero.niches && (
+                <div className="hero-niche-pills hero-anim">
+                  {t.hero.niches.map((niche) => (
+                    <span key={niche} className="hero-niche-pill">
+                      <Sparkles size={12} />
+                      {niche}
+                    </span>
+                  ))}
+                </div>
+              )}
+
               <div className="hero-cta hero-anim">
                 <Magnetic>
-                  <a href="#work" className="btn-primary" data-cursor="WORK">
+                  <a
+                    href={buildWaLink(
+                      'Hi Amir, I visited your website and would love a free concept idea for my brand!',
+                      'أهلاً أمير، دخلت موقعك وعايز فكرة مبدئية مجانية لبراند/مشروعي.'
+                    )}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn-primary"
+                    data-cursor="ASK ↗"
+                  >
+                    <MessageCircle size={17} />
                     {t.hero.ctaPrimary}
-                    <ArrowUpRight size={18} />
                   </a>
                 </Magnetic>
                 <Magnetic>
-                  <button
-                    className="btn-ghost"
-                    data-cursor="PLAY ▶"
-                    onClick={() => {
-                      soundEngine.playClick();
-                      setActiveVideo(t.videos[0]);
-                    }}
-                  >
-                    <Play size={16} />
+                  <a href="#work" className="btn-ghost" data-cursor="WORK">
                     {t.hero.ctaSecondary}
-                  </button>
+                    <ArrowUpRight size={17} />
+                  </a>
                 </Magnetic>
               </div>
 
@@ -387,16 +402,58 @@ export default function App() {
                     <div className="metric-lbl">{m.lbl}</div>
                   </div>
                 ))}
-                <div className="click-hint">
-                  <MousePointerClick size={15} />
-                  <span>
-                    {lang === 'ar'
-                      ? 'اضغط في أي مكان لموجة 3D'
-                      : 'Click anywhere for 3D shockwave'}
-                  </span>
-                </div>
               </div>
             </div>
+
+            {/* Founder Trust & Direct Inquiry Card */}
+            {t.hero.founderCard && (
+              <aside className="founder-card hero-anim">
+                <div className="founder-card-head">
+                  <img
+                    src="/assets/amir_avatar.webp"
+                    alt={t.hero.founderCard.name}
+                    className="founder-avatar"
+                    width="64"
+                    height="64"
+                  />
+                  <div>
+                    <h2 className="founder-name">{t.hero.founderCard.name}</h2>
+                    <p className="founder-role">{t.hero.founderCard.role}</p>
+                    <span className="founder-loc">
+                      <MapPin size={12} />
+                      {t.hero.founderCard.location}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="founder-proof-row">
+                  {t.hero.founderCard.proof.map((item, i) => (
+                    <div key={i} className="founder-proof-item">
+                      <strong>{item.val}</strong>
+                      <span>{item.lbl}</span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="founder-hook-box">
+                  <p>{t.hero.founderCard.hook}</p>
+                </div>
+
+                <a
+                  href={buildWaLink(
+                    'Hi Amir, here is my Instagram/brand page — what do you recommend we build first?',
+                    'أهلاً أمير، دي صفحة البراند بتاعي — تقترح نبدأ بإيه الأول؟'
+                  )}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn-primary founder-cta-btn"
+                >
+                  <MessageCircle size={16} />
+                  {t.hero.founderCard.cta}
+                  <ArrowUpRight size={16} />
+                </a>
+              </aside>
+            )}
           </div>
         </section>
 
@@ -411,6 +468,66 @@ export default function App() {
             ))}
           </div>
         </div>
+
+        {/* 01 / THE REAL PROBLEMS WE SOLVE + CONVERSION HOOK */}
+        {t.problemsSection && (
+          <section id="problems" className="problems-section">
+            <div className="container">
+              <div className="section-head reveal-up">
+                <div>
+                  <span className="section-tag">{t.problemsSection.tag}</span>
+                  <h2 className="section-title">
+                    <ScrambleText text={t.problemsSection.title} />
+                  </h2>
+                </div>
+                <p className="section-desc">{t.problemsSection.desc}</p>
+              </div>
+
+              <div className="problems-grid">
+                {t.problemsSection.items.map((item, idx) => (
+                  <article key={idx} className="problem-card reveal-up">
+                    <div className="problem-block">
+                      <span className="problem-badge is-problem">
+                        <XCircle size={14} />
+                        {item.problemLabel}
+                      </span>
+                      <p>{item.problem}</p>
+                    </div>
+                    <div className="solution-block">
+                      <span className="problem-badge is-solution">
+                        <CheckCircle2 size={14} />
+                        {item.solutionLabel}
+                      </span>
+                      <p>{item.solution}</p>
+                    </div>
+                  </article>
+                ))}
+              </div>
+
+              <div className="conversion-hook-strip reveal-up">
+                <div className="conversion-hook-copy">
+                  <h3>{t.problemsSection.hookTitle}</h3>
+                  <p>{t.problemsSection.hookSub}</p>
+                </div>
+                <Magnetic strength={0.22}>
+                  <a
+                    href={buildWaLink(
+                      'Hi Amir, I want a free quick audit for my brand page to see what will boost sales fastest.',
+                      'أهلاً أمير، عايز مراجعة مجانية لصفحة مشروعي عشان نعرف إيه أسرع حاجة تزود المبيعات.'
+                    )}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn-primary"
+                  >
+                    <MessageCircle size={17} />
+                    {t.problemsSection.hookBtn}
+                    <ArrowUpRight size={16} />
+                  </a>
+                </Magnetic>
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* SCROLL TEXT ILLUMINATION STATEMENT */}
         <section className="statement-section">
@@ -429,6 +546,7 @@ export default function App() {
         <HorizontalShowcase
           projects={t.projects}
           sectionMeta={t.workSection}
+          lang={lang}
           onAccentShift={handleAccentChange}
         />
 
@@ -485,6 +603,30 @@ export default function App() {
                 </div>
               ))}
             </div>
+
+            {t.videoSection.hookTitle && (
+              <div className="conversion-hook-strip reveal-up" style={{ marginTop: 34 }}>
+                <div className="conversion-hook-copy">
+                  <h3>{t.videoSection.hookTitle}</h3>
+                  <p>{t.videoSection.hookSub}</p>
+                </div>
+                <Magnetic strength={0.22}>
+                  <a
+                    href={buildWaLink(
+                      'Hi Amir, I saw your motion commercials and want a scroll-stopping video ad idea for my brand!',
+                      'أهلاً أمير، شفت إعلاناتك الموشن وعايز فكرة إعلان تشد العميل لبراند/مشروعي.'
+                    )}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn-primary"
+                  >
+                    <MessageCircle size={17} />
+                    {t.videoSection.hookBtn}
+                    <ArrowUpRight size={16} />
+                  </a>
+                </Magnetic>
+              </div>
+            )}
           </div>
         </section>
 
