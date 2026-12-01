@@ -44,17 +44,19 @@ function hasSeenIntroInSession() {
   }
 }
 
+const FIXED_ACCENT = '#00F0FF';
+const FIXED_ACCENT_RGB = '0, 240, 255';
+
 export default function App() {
   const seenBefore = hasSeenIntroInSession();
 
   const [lang, setLang] = useState('en');
-  const [accent, setAccent] = useState('#C8FF00');
-  const [accentRgb, setAccentRgb] = useState('200, 255, 0');
+  const accent = FIXED_ACCENT;
+  const accentRgb = FIXED_ACCENT_RGB;
   const [activeVideo, setActiveVideo] = useState(null);
   const [showIntro, setShowIntro] = useState(!seenBefore);
   const [introDone, setIntroDone] = useState(seenBefore);
   const [introKey, setIntroKey] = useState(0);
-  const [soundOn, setSoundOn] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const scrollProgressRef = useRef(0);
@@ -151,14 +153,8 @@ export default function App() {
     setIntroDone(true);
   };
 
-  const handleAccentChange = (hex, rgb) => {
-    setAccent(hex);
-    setAccentRgb(rgb);
-  };
-
-  const handleToggleSound = () => {
-    const enabled = soundEngine.toggle();
-    setSoundOn(enabled);
+  const handleAccentChange = () => {
+    // Theme accent stays locked to Cyber Cyan (#00F0FF)
   };
 
   const handleReplayIntro = () => {
@@ -251,11 +247,7 @@ export default function App() {
       <div className="noise-overlay" aria-hidden="true" />
 
       <StudioHUD
-        accent={accent}
-        onPickTheme={handleAccentChange}
         scrollPctRef={scrollPctElRef}
-        soundOn={soundOn}
-        onToggleSound={handleToggleSound}
         onReplayIntro={handleReplayIntro}
       />
 
