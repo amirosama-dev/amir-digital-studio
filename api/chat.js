@@ -15,7 +15,7 @@ export default async function handler(req, res) {
     const conversation = history.slice(-8).map((turn) => `${turn.role === 'model' ? 'Assistant' : 'Client'}: ${turn.parts?.[0]?.text || turn.text || ''}`).join('\n');
     const input = `${SYSTEM_PROMPT}\n\n${conversation}\nClient: ${message}`.trim();
     let lastError = 'Gemini request failed.';
-    for (const model of ['gemini-3.8-flash', 'gemini-3.5-flash-lite']) {
+    for (const model of ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-4-hydrogen']) {
       try {
         const response = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
           method: 'POST',
