@@ -22,6 +22,8 @@ export const CONTENT = {
         name: 'Amir Osama',
         role: 'Founder • Creative Web & Motion Producer',
         location: 'Cairo, Egypt • Serving Egypt & Gulf',
+        reelBadge: '15S STUDIO SHOWREEL',
+        reelCta: 'Play with Sound',
         hook: 'Not sure what your brand needs first? Send me your Instagram page and I’ll reply with a free custom idea within 24 hours.',
         cta: 'Message Amir Directly',
         proof: [
@@ -175,6 +177,18 @@ export const CONTENT = {
     },
     videos: [
       {
+        id: 'studio-showreel',
+        badge: 'OFFICIAL STUDIO SHOWREEL • 15S',
+        title: 'AMIR Studio — All-in-One Brand System Showreel',
+        desc: '15-second studio showcase bringing together our interactive luxury stores, 24/7 AI sales assistant, instant WhatsApp checkout, live price calculators, and brand commercials in one place.',
+        thumb: '/assets/showreel_thumb.webp',
+        type: 'mp4',
+        src: '/assets/amir_showreel.mp4',
+        vertical: false,
+        accent: '#00F0FF',
+        accentRgb: '0, 240, 255',
+      },
+      {
         id: 'apex-detailing-ad',
         badge: 'AUTOMOTIVE STUDIO AD • 9:16',
         title: 'APEX STUDIO — PPF & Detailing Commercial',
@@ -221,18 +235,6 @@ export const CONTENT = {
         vertical: true,
         accent: '#DFA15E',
         accentRgb: '223, 161, 94',
-      },
-      {
-        id: 'studio-showreel',
-        badge: '2026 AGENCY SHOWREEL • 1080P',
-        title: 'AMIR Studio — Web & Motion Showreel',
-        desc: 'High-energy 1080p widescreen studio showcase highlighting interactive web engineering, custom kinetic typography, and smooth 3D interface choreography.',
-        thumb: '/assets/showreel_thumb.webp',
-        type: 'mp4',
-        src: '/assets/amir_showreel.mp4',
-        vertical: false,
-        accent: '#C8FF00',
-        accentRgb: '200, 255, 0',
       },
       {
         id: 'podcast-ep1',
@@ -327,6 +329,8 @@ export const CONTENT = {
         name: 'أمير أسامة',
         role: 'مؤسس الاستوديو • مطور مواقع ومنتج إعلانات',
         location: 'القاهرة، مصر • نخدم مصر والخليج',
+        reelBadge: 'شوريل الاستوديو • 15 ثانية',
+        reelCta: 'شغّل بالصوت',
         hook: 'مش متأكد براندك محتاج يبدأ بإيه؟ ابعتلي اسم صفحتك على واتساب وهرد عليك بفكرة وتصور مناسب مجاناً خلال 24 ساعة.',
         cta: 'كلّم أمير مباشرة الآن',
         proof: [
@@ -480,6 +484,18 @@ export const CONTENT = {
     },
     videos: [
       {
+        id: 'studio-showreel',
+        badge: 'الشوريل الرسمي للاستوديو • 15 ثانية',
+        title: 'AMIR Studio — كل اللي براندك محتاجه في مكان واحد',
+        desc: 'عرض سريع في 15 ثانية يجمع نظامنا المتكامل للبراندات: متاجر تفاعلية، مساعد مبيعات ذكي 24/7، تأكيد طلبات وحجز فوري على واتساب، حاسبة أسعار مباشرة، وإعلانات تجارية.',
+        thumb: '/assets/showreel_thumb.webp',
+        type: 'mp4',
+        src: '/assets/amir_showreel.mp4',
+        vertical: false,
+        accent: '#00F0FF',
+        accentRgb: '0, 240, 255',
+      },
+      {
         id: 'apex-detailing-ad',
         badge: 'إعلان سيارات PPF • 9:16',
         title: 'APEX STUDIO — إعلان مركز PPF وحماية سيارات',
@@ -526,18 +542,6 @@ export const CONTENT = {
         vertical: true,
         accent: '#DFA15E',
         accentRgb: '223, 161, 94',
-      },
-      {
-        id: 'studio-showreel',
-        badge: 'شوريل استوديو 2026 • 1080P',
-        title: 'AMIR Studio — الشوريل السينمائي للمواقع والموشن',
-        desc: 'عرض دعائي عريض بدقة 1080p يبرز قدرات الاستوديو في برمجة الواجهات التفاعلية والتايبوجرافي الحركي والإخراج الحديث.',
-        thumb: '/assets/showreel_thumb.webp',
-        type: 'mp4',
-        src: '/assets/amir_showreel.mp4',
-        vertical: false,
-        accent: '#C8FF00',
-        accentRgb: '200, 255, 0',
       },
       {
         id: 'podcast-ep1',

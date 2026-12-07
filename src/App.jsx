@@ -66,6 +66,7 @@ export default function App() {
   const marqueeRef = useRef(null);
 
   const t = CONTENT[lang];
+  const studioShowreel = t.videos.find((v) => v.id === 'studio-showreel') || t.videos[0];
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -417,6 +418,38 @@ export default function App() {
                     </span>
                   </div>
                 </div>
+
+                {studioShowreel && (
+                  <button
+                    type="button"
+                    className="founder-reel-preview"
+                    data-cursor="PLAY ▶"
+                    aria-label={studioShowreel.title}
+                    onClick={() => {
+                      soundEngine.playClick();
+                      setActiveVideo(studioShowreel);
+                    }}
+                  >
+                    <video
+                      src={studioShowreel.src}
+                      poster={studioShowreel.thumb}
+                      className="founder-reel-video"
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      preload="metadata"
+                    />
+                    <span className="founder-reel-badge">
+                      <span className="pulse-dot" />
+                      {t.hero.founderCard.reelBadge}
+                    </span>
+                    <span className="founder-reel-play">
+                      <Play size={13} fill="currentColor" />
+                      {t.hero.founderCard.reelCta}
+                    </span>
+                  </button>
+                )}
 
                 <div className="founder-proof-row">
                   {t.hero.founderCard.proof.map((item, i) => (
