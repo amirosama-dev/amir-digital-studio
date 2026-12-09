@@ -78,11 +78,11 @@ export default function LanyardBadge({ founderCard, lang = 'en', waHref }) {
       }
 
       if (strapPathRef.current) {
-        const endX = 110 + p.x * 0.88;
-        const endY = 58 + p.y * 0.85;
-        const ctrlX = 110 + p.x * 0.28;
-        const ctrlY = 28 + p.y * 0.25;
-        strapPathRef.current.setAttribute('d', `M 110 0 Q ${ctrlX.toFixed(1)} ${ctrlY.toFixed(1)} ${endX.toFixed(1)} ${endY.toFixed(1)}`);
+        const endX = 140 + p.x * 0.88;
+        const endY = 78 + p.y * 0.85;
+        const ctrlX = 140 + p.x * 0.28;
+        const ctrlY = 38 + p.y * 0.25;
+        strapPathRef.current.setAttribute('d', `M 140 0 Q ${ctrlX.toFixed(1)} ${ctrlY.toFixed(1)} ${endX.toFixed(1)} ${endY.toFixed(1)}`);
       }
 
       if (glareRef.current) {
@@ -151,20 +151,20 @@ export default function LanyardBadge({ founderCard, lang = 'en', waHref }) {
     >
       {/* Top Metal Ceiling Anchor & Dynamic Curved Strap */}
       <div className="lanyard-anchor" aria-hidden="true" />
-      <svg className="lanyard-strap-svg" viewBox="0 0 220 74" aria-hidden="true">
+      <svg className="lanyard-strap-svg" viewBox="0 0 280 94" aria-hidden="true">
         <defs>
           <linearGradient id="strapGrad" x1="0%" y1="0%" x2="0%" y2="100%">
             <stop offset="0%" stopColor="#090c12" />
             <stop offset="55%" stopColor="#141a26" />
-            <stop offset="100%" stopColor="#00f0ff" stopOpacity="0.65" />
+            <stop offset="100%" stopColor="#00f0ff" stopOpacity="0.72" />
           </linearGradient>
         </defs>
         <path
           ref={strapPathRef}
-          d="M 110 0 Q 110 28 110 58"
+          d="M 140 0 Q 140 38 140 78"
           fill="none"
           stroke="url(#strapGrad)"
-          strokeWidth="13"
+          strokeWidth="15"
           strokeLinecap="round"
         />
       </svg>

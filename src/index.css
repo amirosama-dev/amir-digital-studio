@@ -2696,3 +2696,993 @@ html:has(.sales-chat.is-open), html:has(.sales-chat.is-open) body { overscroll-b
     font-size: 0.8rem;
   }
 }
+
+
+/* ===================================================================== */
+/* ===== 4-CHAPTER FULL-SCREEN 3D WORLD ARCHITECTURE (V3 REDESIGN) ===== */
+/* ===================================================================== */
+
+/* Let WebGL 3D world shine vibrantly ABOVE the ambient glow */
+.ambient-backdrop {
+  z-index: 0;
+}
+
+.scene-3d-canvas {
+  z-index: 1;
+}
+
+.noise-overlay {
+  z-index: 2;
+}
+
+.stage-section {
+  min-height: 100vh;
+  padding: 102px 0 84px;
+  display: flex;
+  align-items: stretch;
+  position: relative;
+}
+
+.stage-frame {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: calc(100vh - 186px);
+  gap: 18px;
+}
+
+.stage-top-bar {
+  text-align: center;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.stage-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3.4vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.12;
+  color: #fff;
+  text-shadow: 0 4px 26px rgba(3, 5, 10, 0.92);
+}
+
+.stage-sub {
+  margin-top: 8px;
+  font-size: 0.95rem;
+  color: #cdd5e3;
+  text-shadow: 0 2px 16px rgba(3, 5, 10, 0.95);
+}
+
+.stage-3d-window {
+  flex: 1 1 auto;
+  min-height: 330px;
+  position: relative;
+  pointer-events: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+/* ===== CHAPTER 01: CLEAN HERO + PROMINENT 3D HANGING LANYARD PASS ===== */
+.hero-clean-stage {
+  align-items: center;
+  padding-top: 96px;
+  padding-bottom: 72px;
+}
+
+.hero-clean-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(290px, 0.85fr);
+  align-items: center;
+  gap: 44px;
+}
+
+.hero-clean-copy {
+  max-width: 660px;
+}
+
+.hero-scroll-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+  opacity: 0.88;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.hero-scroll-cue:hover {
+  opacity: 1;
+  transform: translateY(3px);
+}
+
+.hero-lanyard-slot {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+/* Enlarged Hero Lanyard Studio Pass */
+.hero-lanyard-slot .lanyard-stage {
+  width: 280px;
+  padding-top: 76px;
+}
+
+.hero-lanyard-slot .lanyard-strap-svg {
+  width: 280px;
+  height: 94px;
+}
+
+.hero-lanyard-slot .lanyard-card-wrap {
+  width: 266px;
+  height: 362px;
+}
+
+.hero-lanyard-slot .lanyard-face {
+  padding: 22px 20px 18px;
+  border-radius: 26px;
+}
+
+.hero-lanyard-slot .lanyard-avatar-ring {
+  width: 98px;
+  height: 98px;
+  border-radius: 26px;
+}
+
+.hero-lanyard-slot .lanyard-avatar-ring img {
+  border-radius: 22px;
+}
+
+.hero-lanyard-slot .lanyard-name {
+  font-size: 1.42rem;
+}
+
+.hero-lanyard-slot .lanyard-role {
+  font-size: 0.84rem;
+}
+
+.hero-lanyard-slot .lanyard-loc {
+  font-size: 0.74rem;
+}
+
+/* ===== CHAPTER 02: OPEN 3D SALES ENGINE STAGE ===== */
+.sales-stage-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.sales-stage-heading {
+  max-width: 520px;
+}
+
+.sales-stage-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.sales-3d-window {
+  min-height: 360px;
+}
+
+.sales-bottom-dock {
+  border-radius: 24px;
+  padding: 16px 18px;
+  background: rgba(8, 11, 18, 0.72);
+  border: 1px solid rgba(var(--accent-rgb), 0.28);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.52);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sales-steps-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.sales-step-pill {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text);
+  text-align: start;
+  transition: all 0.26s ease;
+}
+
+.sales-step-pill:hover {
+  border-color: rgba(var(--accent-rgb), 0.5);
+}
+
+.sales-step-pill.is-active {
+  background: rgba(var(--accent-rgb), 0.14);
+  border-color: var(--accent);
+  box-shadow: 0 0 24px rgba(var(--accent-rgb), 0.22);
+}
+
+.sales-step-pill.is-done {
+  border-color: rgba(52, 211, 153, 0.45);
+}
+
+.sales-step-icon {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: rgba(var(--accent-rgb), 0.12);
+  border: 1px solid rgba(var(--accent-rgb), 0.34);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+}
+
+.sales-step-pill.is-done .sales-step-icon {
+  color: #34d399;
+  border-color: rgba(52, 211, 153, 0.48);
+  background: rgba(52, 211, 153, 0.12);
+}
+
+.sales-step-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sales-step-meta small {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: var(--accent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sales-step-meta strong {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ===== CHAPTER 03: THE 4 INTERACTIVE 3D STUDIO PORTAL DOORS ===== */
+.portals-window {
+  min-height: 370px;
+  padding-bottom: 12px;
+}
+
+.portals-hint-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(6, 10, 18, 0.72);
+  border: 1px solid rgba(var(--accent-rgb), 0.32);
+  backdrop-filter: blur(10px);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: #e4ebf5;
+}
+
+.portals-hint-pill svg {
+  color: var(--accent);
+}
+
+.portals-dock {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.portal-trigger {
+  cursor: pointer;
+  padding: 18px 16px;
+  border-radius: 20px;
+  background: rgba(9, 12, 20, 0.74);
+  border: 1px solid rgba(var(--door-rgb, 0, 240, 255), 0.32);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: #fff;
+  text-align: start;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease, background 0.28s ease;
+}
+
+.portal-trigger:hover,
+.portal-trigger.is-hovered {
+  transform: translateY(-6px);
+  border-color: var(--door-color, var(--accent));
+  background: rgba(var(--door-rgb, 0, 240, 255), 0.12);
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.6), 0 0 32px rgba(var(--door-rgb, 0, 240, 255), 0.24);
+}
+
+.portal-trigger-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.portal-trigger-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: rgba(var(--door-rgb, 0, 240, 255), 0.14);
+  border: 1px solid rgba(var(--door-rgb, 0, 240, 255), 0.42);
+  color: var(--door-color, var(--accent));
+  display: grid;
+  place-items: center;
+}
+
+.portal-trigger-num {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--door-color, var(--accent));
+}
+
+.portal-trigger-title {
+  font-family: var(--font-display);
+  font-size: 1.06rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.portal-trigger-sub {
+  font-size: 0.8rem;
+  line-height: 1.48;
+  color: #c2cad8;
+  flex: 1;
+}
+
+.portal-trigger-cta {
+  margin-top: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--door-color, var(--accent));
+}
+
+/* Portal Showcase Modal */
+.portal-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9400;
+  background: rgba(3, 5, 10, 0.86);
+  backdrop-filter: blur(20px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fadeIn 0.24s ease;
+}
+
+.portal-modal-sheet {
+  width: min(1060px, 100%);
+  max-height: 88vh;
+  border-radius: 28px;
+  background: linear-gradient(180deg, rgba(13, 16, 25, 0.98) 0%, rgba(7, 9, 14, 0.99) 100%);
+  border: 1px solid rgba(var(--door-rgb, 0, 240, 255), 0.42);
+  box-shadow: 0 40px 120px rgba(0, 0, 0, 0.82), 0 0 54px rgba(var(--door-rgb, 0, 240, 255), 0.14);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.portal-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 26px 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.portal-modal-tag {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--door-color, var(--accent));
+  margin-bottom: 4px;
+}
+
+.portal-modal-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.6vw, 1.95rem);
+  font-weight: 800;
+  color: #fff;
+}
+
+.portal-modal-desc {
+  margin-top: 4px;
+  font-size: 0.9rem;
+  color: #b7c0cf;
+  max-width: 680px;
+}
+
+.portal-modal-body {
+  padding: 22px 26px 26px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.portal-items-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.portal-project-card {
+  border-radius: 20px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.portal-project-card:hover {
+  border-color: var(--door-color, var(--accent));
+  transform: translateY(-3px);
+}
+
+.portal-browser-thumb {
+  display: block;
+  height: 220px;
+  overflow: hidden;
+  background: #06080f;
+}
+
+.portal-browser-thumb img {
+  width: 100%;
+  height: auto;
+  display: block;
+  transition: transform 5.2s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+.portal-project-card:hover .portal-browser-thumb img {
+  transform: translateY(calc(-100% + 220px));
+}
+
+.portal-video-thumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  border: 0;
+  background: #03060c;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.portal-video-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.45s ease;
+}
+
+.portal-video-thumb:hover img {
+  transform: scale(1.05);
+}
+
+.portal-play-circle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: rgba(3, 6, 12, 0.8);
+  border: 1.5px solid var(--door-color, var(--accent));
+  color: var(--door-color, var(--accent));
+  display: grid;
+  place-items: center;
+  transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease;
+}
+
+.portal-video-thumb:hover .portal-play-circle {
+  transform: translate(-50%, -50%) scale(1.1);
+  background: var(--door-color, var(--accent));
+  color: #03060c;
+}
+
+.portal-card-copy {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.portal-card-cat {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--door-color, var(--accent));
+}
+
+.portal-card-copy h4 {
+  font-family: var(--font-display);
+  font-size: 1.06rem;
+  font-weight: 800;
+  color: #fff;
+}
+
+.portal-card-copy p {
+  font-size: 0.86rem;
+  line-height: 1.58;
+  color: #bcc5d3;
+  flex: 1;
+}
+
+.portal-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.portal-sm-btn {
+  padding: 8px 14px;
+  font-size: 0.8rem;
+}
+
+.portal-podcast-cta-card {
+  justify-content: center;
+  background: radial-gradient(circle at 50% 0%, rgba(52, 211, 153, 0.14), rgba(10, 14, 22, 0.9));
+}
+
+/* ===== CHAPTER 04: 3D FLOATING TITANIUM IPHONE FINALE ===== */
+.finale-stage {
+  align-items: center;
+  padding-bottom: 96px;
+}
+
+.finale-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 410px);
+  align-items: center;
+  gap: 48px;
+}
+
+.finale-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 4.2vw, 3.4rem);
+  font-weight: 800;
+  line-height: 1.1;
+  color: #fff;
+  margin-bottom: 14px;
+}
+
+.finale-desc {
+  font-size: 1rem;
+  line-height: 1.65;
+  color: #c7d0df;
+  max-width: 540px;
+  margin-bottom: 28px;
+}
+
+.finale-pillars {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 28px;
+}
+
+.finale-pillar {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: rgba(10, 13, 21, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(14px);
+}
+
+.finale-pillar-num {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #03060c;
+  background: var(--accent);
+  padding: 4px 10px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.finale-pillar h3 {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 3px;
+}
+
+.finale-pillar p {
+  font-size: 0.85rem;
+  color: #aeb7c6;
+  line-height: 1.5;
+}
+
+.finale-footer-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+/* Realistic 3D Titanium iPhone Hardware Shell */
+.iphone-stage-wrap {
+  display: flex;
+  justify-content: center;
+  perspective: 1300px;
+}
+
+.iphone-3d-shell {
+  position: relative;
+  width: 344px;
+  padding: 11px;
+  border-radius: 50px;
+  background: linear-gradient(145deg, #3c4659 0%, #161b26 35%, #0c0f16 68%, #2e3a4d 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 36px 90px rgba(0, 0, 0, 0.82),
+    0 0 60px rgba(var(--accent-rgb), 0.2),
+    inset 0 0 0 2px rgba(0, 0, 0, 0.75);
+  transition: transform 0.25s ease-out;
+  will-change: transform;
+}
+
+.iphone-btn-left-1,
+.iphone-btn-left-2,
+.iphone-btn-right {
+  position: absolute;
+  width: 3px;
+  border-radius: 3px;
+  background: #4e5b73;
+}
+
+.iphone-btn-left-1 { left: -4px; top: 112px; height: 40px; }
+.iphone-btn-left-2 { left: -4px; top: 164px; height: 40px; }
+.iphone-btn-right { right: -4px; top: 136px; height: 58px; }
+
+.iphone-screen {
+  border-radius: 40px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #0b141a 0%, #070d12 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+}
+
+.iphone-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 18px 8px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #eef3fa;
+}
+
+.iphone-island {
+  width: 88px;
+  height: 22px;
+  border-radius: 999px;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 8px;
+}
+
+.iphone-cam {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #1e3a8a, #05070e);
+}
+
+.iphone-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.wa-app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: rgba(20, 34, 42, 0.92);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.wa-profile {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.wa-profile img {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid var(--accent);
+}
+
+.wa-profile strong {
+  display: block;
+  font-size: 0.84rem;
+  color: #fff;
+  line-height: 1.15;
+}
+
+.wa-online {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.68rem;
+  color: #86efac;
+}
+
+.wa-online i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #22c55e;
+}
+
+.wa-verified-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(var(--accent-rgb), 0.14);
+  border: 1px solid rgba(var(--accent-rgb), 0.36);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.wa-chat-body {
+  padding: 14px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background:
+    radial-gradient(circle at 80% 20%, rgba(0, 240, 255, 0.06), transparent 55%),
+    rgba(9, 16, 22, 0.96);
+}
+
+.wa-bubble {
+  max-width: 92%;
+  padding: 9px 11px;
+  border-radius: 14px;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.wa-bubble.is-incoming {
+  align-self: flex-start;
+  background: #17232c;
+  color: #eef3f7;
+  border-top-right-radius: 4px;
+}
+
+.wa-bubble.is-outgoing {
+  align-self: flex-end;
+  background: #0d5e43;
+  color: #ecfdf5;
+  border-top-left-radius: 4px;
+}
+
+.wa-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  opacity: 0.72;
+}
+
+.wa-chips-label {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--accent);
+  letter-spacing: 0.08em;
+}
+
+.wa-service-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.wa-chip {
+  cursor: pointer;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  color: #dce4ee;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.wa-chip:hover {
+  border-color: var(--accent);
+}
+
+.wa-chip.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #03060c;
+  font-weight: 800;
+}
+
+.wa-composer-bar {
+  padding: 10px 12px;
+  background: #0d161d;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.wa-send-cta {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 14px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #16a34a, #22c55e);
+  color: #041209;
+  font-size: 0.84rem;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgba(34, 197, 94, 0.36);
+  transition: filter 0.2s ease, transform 0.2s ease;
+}
+
+.wa-send-cta:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.iphone-social-dock {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin: 4px 10px 8px;
+  padding: 8px 6px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.dock-app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 2px;
+  border-radius: 14px;
+  text-decoration: none;
+  color: #eef3fa;
+  font-size: 0.58rem;
+  font-weight: 700;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.dock-app:hover {
+  transform: translateY(-3px);
+  background: rgba(var(--accent-rgb), 0.16);
+  color: var(--accent);
+}
+
+.dock-app.is-wa svg { color: #22c55e; }
+.dock-app.is-ig svg { color: #f472b6; }
+.dock-app.is-tt svg { color: #00f0ff; }
+.dock-app.is-yt svg { color: #ef4444; }
+.dock-app.is-ms svg { color: #e8cfa0; }
+
+.iphone-home-bar {
+  width: 112px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.38);
+  margin: 2px auto 8px;
+}
+
+/* Responsive Adjustments for 4-Chapter Stages */
+@media (max-width: 1080px) {
+  .hero-clean-grid,
+  .finale-layout {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+
+  .hero-lanyard-slot {
+    order: -1;
+  }
+
+  .sales-steps-strip,
+  .portals-dock {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .portal-items-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stage-3d-window,
+  .sales-3d-window,
+  .portals-window {
+    min-height: 230px;
+  }
+}
+
+@media (max-width: 560px) {
+  .sales-steps-strip,
+  .portals-dock {
+    grid-template-columns: 1fr;
+  }
+
+  .iphone-3d-shell {
+    width: min(334px, 100%);
+  }
+
+  .hero-lanyard-slot .lanyard-stage {
+    width: 244px;
+    padding-top: 64px;
+  }
+
+  .hero-lanyard-slot .lanyard-strap-svg {
+    width: 244px;
+  }
+
+  .hero-lanyard-slot .lanyard-card-wrap {
+    width: 238px;
+    height: 326px;
+  }
+}

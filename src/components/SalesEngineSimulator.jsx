@@ -2,23 +2,21 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Play,
   RotateCcw,
-  Film,
-  Globe,
+  Gem,
+  Laptop,
+  Clapperboard,
   Bot,
-  CheckCircle2,
   ArrowUpRight,
   MessageCircle,
   Sparkles,
 } from 'lucide-react';
-import Magnetic from './Magnetic';
-import ScrambleText from './ScrambleText';
 import { soundEngine } from '../utils/soundEngine';
 
-const STEP_ICONS = [Film, Globe, Bot, CheckCircle2];
+const SHAPE_ICONS = [Gem, Laptop, Clapperboard, Bot];
 
-export default function SalesEngineSimulator({ data, lang = 'en' }) {
+export default function SalesEngineSimulator({ data, lang = 'ar' }) {
   const [selectedId, setSelectedId] = useState(data.scenarios[0].id);
-  const [activeStep, setActiveStep] = useState(-1);
+  const [activeStep, setActiveStep] = useState(0);
   const [isRunning, setIsRunning] = useState(false);
   const [completed, setCompleted] = useState(false);
 
@@ -34,8 +32,12 @@ export default function SalesEngineSimulator({ data, lang = 'en' }) {
     timersRef.current = [];
   };
 
-  const trigger3DPulse = () => {
-    window.dispatchEvent(new CustomEvent('amir:engine-pulse'));
+  const emit3DStage = (step, isDone = false) => {
+    window.dispatchEvent(
+      new CustomEvent('amir:sales-stage', {
+        detail: { step, completed: isDone },
+      })
+    );
   };
 
   const runSimulation = (scenarioId = selectedId) => {
@@ -44,22 +46,22 @@ export default function SalesEngineSimulator({ data, lang = 'en' }) {
     setIsRunning(true);
     setCompleted(false);
     setActiveStep(0);
-    trigger3DPulse();
+    emit3DStage(0, false);
 
     [1, 2, 3].forEach((stepIdx) => {
       const id = setTimeout(() => {
+        const doneNow = stepIdx === 3;
         setActiveStep(stepIdx);
-        trigger3DPulse();
-        if (stepIdx === 3) {
+        emit3DStage(stepIdx, doneNow);
+        if (doneNow) {
           setIsRunning(false);
           setCompleted(true);
         }
-      }, stepIdx * 1050);
+      }, stepIdx * 1150);
       timersRef.current.push(id);
     });
   };
 
-  // Auto-run once cleanly when visitor scrolls into the simulator
   useEffect(() => {
     const el = sectionRef.current;
     if (!el || hasAutoPlayedRef.current) return;
@@ -72,7 +74,7 @@ export default function SalesEngineSimulator({ data, lang = 'en' }) {
           io.disconnect();
         }
       },
-      { threshold: 0.28 }
+      { threshold: 0.35 }
     );
     io.observe(el);
     return () => io.disconnect();
@@ -81,32 +83,24 @@ export default function SalesEngineSimulator({ data, lang = 'en' }) {
 
   useEffect(() => () => clearTimers(), []);
 
-  const progressPct =
-    activeStep < 0 ? 0 : Math.min(100, Math.round(((activeStep + 1) / 4) * 100));
-
-  const currentStepData =
-    activeStep >= 0 ? scenario.steps[activeStep] : scenario.steps[0];
+  const currentStepData = scenario.steps[activeStep] || scenario.steps[0];
+  const progressPct = Math.round(((activeStep + 1) / 4) * 100);
 
   const waUrl = `https://wa.me/201158169323?text=${encodeURIComponent(
     scenario.waText
   )}`;
 
   return (
-    <section id="engine" ref={sectionRef} className="engine-section">
-      <div className="container">
-        <div className="section-head reveal-up">
-          <div>
+    <section id="engine" ref={sectionRef} className="stage-section sales-stage">
+      <div className="container stage-frame">
+        {/* Slim Top Control Header — leaves center 3D scene completely unobstructed */}
+        <div className="sales-stage-top">
+          <div className="sales-stage-heading">
             <span className="section-tag">{data.tag}</span>
-            <h2 className="section-title">
-              <ScrambleText text={data.title} />
-            </h2>
+            <h2 className="stage-title">{data.title}</h2>
           </div>
-          <p className="section-desc">{data.desc}</p>
-        </div>
 
-        <div className="engine-console reveal-up">
-          {/* Top Scenario Tabs + Run Control */}
-          <div className="engine-toolbar">
+          <div className="sales-stage-controls">
             <div className="engine-tabs" role="tablist" aria-label={data.title}>
               {data.scenarios.map((sc) => (
                 <button
@@ -120,7 +114,7 @@ export default function SalesEngineSimulator({ data, lang = 'en' }) {
                     runSimulation(sc.id);
                   }}
                 >
-                  <Sparkles size={13} />
+                  <Sparkles size={12} />
                   {sc.label}
                 </button>
               ))}
@@ -134,7 +128,11 @@ export default function SalesEngineSimulator({ data, lang = 'en' }) {
                 runSimulation(scenario.id);
               }}
             >
-              {completed ? <RotateCcw size={15} /> : <Play size={15} fill="currentColor" />}
+              {completed ? (
+                <RotateCcw size={14} />
+              ) : (
+                <Play size={14} fill="currentColor" />
+              )}
               {isRunning
                 ? data.runningBtn
                 : completed
@@ -142,8 +140,13 @@ export default function SalesEngineSimulator({ data, lang = 'en' }) {
                   : data.runBtn}
             </button>
           </div>
+        </div>
 
-          {/* Live Telemetry Progress Track */}
+        {/* COMPLETELY OPEN MIDDLE 3D WINDOW — viewer watches the 4 3D shapes & energy orb */}
+        <div className="stage-3d-window sales-3d-window" aria-hidden="true" />
+
+        {/* Slim Bottom Glass Dock — 4 step pills aligned beneath the 4 3D objects + 1-line live log */}
+        <div className="sales-bottom-dock">
           <div className="engine-progress-track" aria-hidden="true">
             <div
               className="engine-progress-fill"
@@ -151,48 +154,40 @@ export default function SalesEngineSimulator({ data, lang = 'en' }) {
             />
           </div>
 
-          {/* 4 Connected Glowing Pipeline Nodes */}
-          <div className="engine-nodes-grid">
+          <div className="sales-steps-strip" dir="ltr">
             {scenario.steps.map((step, idx) => {
-              const Icon = STEP_ICONS[idx] || Sparkles;
+              const Icon = SHAPE_ICONS[idx] || Sparkles;
+              const isCurrent = activeStep === idx;
               const isDone = activeStep > idx || (completed && idx === 3);
-              const isActive = activeStep === idx && !completed;
-              const isLit = activeStep >= idx;
 
               return (
                 <button
                   key={idx}
                   type="button"
-                  className={`engine-node ${isLit ? 'is-lit' : ''} ${isActive ? 'is-active' : ''} ${isDone ? 'is-done' : ''}`}
+                  dir={lang === 'ar' ? 'rtl' : 'ltr'}
+                  className={`sales-step-pill ${isCurrent ? 'is-active' : ''} ${isDone ? 'is-done' : ''}`}
                   onClick={() => {
                     soundEngine.playClick();
                     clearTimers();
                     setIsRunning(false);
-                    setCompleted(idx === 3);
+                    const doneNow = idx === 3;
+                    setCompleted(doneNow);
                     setActiveStep(idx);
-                    trigger3DPulse();
+                    emit3DStage(idx, doneNow);
                   }}
                 >
-                  <div className="engine-node-head">
-                    <span className="engine-node-icon">
-                      <Icon size={18} />
-                    </span>
-                    <span className="engine-node-num">0{idx + 1}</span>
+                  <span className="sales-step-icon">
+                    <Icon size={15} />
+                  </span>
+                  <div className="sales-step-meta">
+                    <small>{step.stage}</small>
+                    <strong>{step.title}</strong>
                   </div>
-
-                  <span className="engine-node-kicker">{step.stage}</span>
-                  <h3 className="engine-node-title">{step.title}</h3>
-                  <p className="engine-node-detail">{step.detail}</p>
-
-                  {step.metric && (
-                    <span className="engine-node-metric">{step.metric}</span>
-                  )}
                 </button>
               );
             })}
           </div>
 
-          {/* Live Output & Conversion Bar */}
           <div className="engine-output-bar">
             <div className="engine-output-live">
               <span className={`engine-status-pill ${completed ? 'is-confirmed' : ''}`}>
@@ -204,7 +199,7 @@ export default function SalesEngineSimulator({ data, lang = 'en' }) {
                     : data.readyLabel}
               </span>
               <p className="engine-output-text">
-                <strong>{currentStepData.stage}:</strong> {currentStepData.log}
+                <strong>{currentStepData.metric}:</strong> {currentStepData.log}
               </p>
             </div>
 
@@ -216,19 +211,17 @@ export default function SalesEngineSimulator({ data, lang = 'en' }) {
                 className="btn-ghost engine-action-btn"
               >
                 {data.demoBtn}
-                <ArrowUpRight size={15} />
+                <ArrowUpRight size={14} />
               </a>
-              <Magnetic strength={0.2}>
-                <a
-                  href={waUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn-primary engine-action-btn"
-                >
-                  <MessageCircle size={15} />
-                  {data.ctaBtn}
-                </a>
-              </Magnetic>
+              <a
+                href={waUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="btn-primary engine-action-btn"
+              >
+                <MessageCircle size={14} />
+                {data.ctaBtn}
+              </a>
             </div>
           </div>
         </div>
