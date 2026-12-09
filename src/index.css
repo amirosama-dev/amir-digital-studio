@@ -433,9 +433,9 @@ body {
 
 .hero-display {
   font-family: var(--font-display);
-  font-size: clamp(2.9rem, 6.2vw, 5.6rem);
+  font-size: clamp(2.85rem, 6vw, 5.4rem);
   font-weight: 800;
-  line-height: 1.04;
+  line-height: 1.18;
   margin-bottom: 18px;
   text-shadow: 0 6px 32px rgba(2, 4, 10, 0.85);
 }
@@ -1144,12 +1144,12 @@ body {
   position: fixed;
   inset: 0;
   z-index: 9400;
-  background: rgba(4, 6, 12, 0.86);
-  backdrop-filter: blur(22px);
+  background: rgba(4, 6, 12, 0.92);
+  backdrop-filter: blur(24px);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: 84px 20px 24px;
   animation: fadeIn 0.22s ease;
 }
 
@@ -1160,7 +1160,7 @@ body {
 
 .portal-modal-sheet {
   width: min(1040px, 100%);
-  max-height: 88vh;
+  max-height: calc(100vh - 112px);
   border-radius: 26px;
   background: linear-gradient(180deg, rgba(14, 18, 28, 0.98) 0%, rgba(7, 9, 15, 0.99) 100%);
   border: 1px solid rgba(var(--door-rgb, 0, 240, 255), 0.42);

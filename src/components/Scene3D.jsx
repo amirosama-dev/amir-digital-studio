@@ -837,18 +837,18 @@ export default function Scene3D({ activeScene = 0, lang = 'ar' }) {
       mouse.x += (mouse.tx - mouse.x) * 0.055;
       mouse.y += (mouse.ty - mouse.y) * 0.055;
 
-      // Smoothly transition ONLY the active isolated 3D world in, and dissolve all others out!
+      // Snappy isolated 3D world transitions (zero lingering meshes between scenes)
       for (let i = 0; i < worlds.length; i++) {
         const goal = i === idx ? 1 : 0;
-        worldScales[i] += (goal - worldScales[i]) * 0.11;
+        worldScales[i] += (goal - worldScales[i]) * 0.22;
         const s = worldScales[i];
-        if (s < 0.015) {
+        if (s < 0.08) {
           worlds[i].visible = false;
         } else {
           worlds[i].visible = true;
-          const eased = 0.84 + s * 0.16;
+          const eased = 0.86 + s * 0.14;
           worlds[i].scale.setScalar(eased);
-          worlds[i].position.y = (1 - s) * -1.4;
+          worlds[i].position.y = (1 - s) * -1.2;
         }
       }
 
@@ -869,10 +869,10 @@ export default function Scene3D({ activeScene = 0, lang = 'ar' }) {
         targetCamPos.set(mouse.x * 0.45, 0.25 + mouse.y * 0.3, narrow ? 11.2 : 9.4);
         targetLookAt.set(0, 0.1, 0);
       } else if (idx === 1) {
-        // World 1: 3D Sales Engine Diorama — positioned cleanly on Left (in AR) or Right (in EN)!
-        const stageShiftX = narrow ? 0 : isAr ? -2.45 : 2.45;
-        world1.position.x += (stageShiftX - world1.position.x) * 0.08;
-        world1.rotation.y = Math.sin(t * 0.28) * 0.08 + mouse.x * 0.08;
+        // World 1: 3D Sales Engine Diorama — cleanly separated from side card with generous breathing room
+        const stageShiftX = narrow ? 0 : isAr ? -3.15 : 3.15;
+        world1.position.x += (stageShiftX - world1.position.x) * 0.1;
+        world1.rotation.y = Math.sin(t * 0.28) * 0.07 + mouse.x * 0.07;
 
         baseRimRing.rotation.z = t * 0.14;
         baseGoldRing.rotation.z = -t * 0.09;
@@ -900,7 +900,7 @@ export default function Scene3D({ activeScene = 0, lang = 'ar' }) {
           n.haloMat.emissiveIntensity += ((isCur ? 1.5 : isLit ? 0.75 : 0.2) - n.haloMat.emissiveIntensity) * 0.1;
         });
 
-        targetCamPos.set(mouse.x * 0.5, narrow ? 4.8 : 4.2 + mouse.y * 0.35, narrow ? 12.8 : 11.4);
+        targetCamPos.set(mouse.x * 0.45, narrow ? 5.1 : 4.55 + mouse.y * 0.32, narrow ? 13.6 : 12.6);
         targetLookAt.set(0, -0.35, 0);
       } else if (idx === 2) {
         // World 2: 4 Monumental 3D Doors centered cleanly in upper-middle viewport
