@@ -15,7 +15,6 @@ import {
   ExternalLink,
   XCircle,
   CheckCircle2,
-  MapPin,
   Sparkles,
 } from 'lucide-react';
 import Intro3D from './components/Intro3D';
@@ -29,6 +28,8 @@ import StudioHUD from './components/StudioHUD';
 import HorizontalShowcase from './components/HorizontalShowcase';
 import ProjectBuilder from './components/ProjectBuilder';
 import SalesChatbot from './components/SalesChatbot';
+import LanyardBadge from './components/LanyardBadge';
+import SalesEngineSimulator from './components/SalesEngineSimulator';
 import { soundEngine } from './utils/soundEngine';
 import { CONTENT } from './data/content';
 
@@ -61,6 +62,7 @@ export default function App() {
 
   const scrollProgressRef = useRef(0);
   const scrollPctElRef = useRef(null);
+  const stationLabelElRef = useRef(null);
   const lenisRef = useRef(null);
   const statementRef = useRef(null);
   const marqueeRef = useRef(null);
@@ -98,6 +100,22 @@ export default function App() {
         const pctStr = `${String(Math.round(progress * 100)).padStart(2, '0')}%`;
         if (scrollPctElRef.current.textContent !== pctStr) {
           scrollPctElRef.current.textContent = pctStr;
+        }
+      }
+
+      if (stationLabelElRef.current) {
+        const station =
+          progress < 0.18
+            ? '01 // CORE'
+            : progress < 0.4
+              ? '02 // AI ENGINE'
+              : progress < 0.66
+                ? '03 // GALLERY'
+                : progress < 0.85
+                  ? '04 // MOTION'
+                  : '05 // PORTAL';
+        if (stationLabelElRef.current.textContent !== station) {
+          stationLabelElRef.current.textContent = station;
         }
       }
 
@@ -249,6 +267,7 @@ export default function App() {
 
       <StudioHUD
         scrollPctRef={scrollPctElRef}
+        stationLabelRef={stationLabelElRef}
         onReplayIntro={handleReplayIntro}
       />
 
@@ -262,6 +281,7 @@ export default function App() {
 
           <nav className="nav-links" aria-label="Primary Navigation">
             <a href="#problems">{t.nav.problems}</a>
+            <a href="#engine">{t.nav.engine}</a>
             <a href="#work">{t.nav.work}</a>
             <a href="#videos">{t.nav.videos}</a>
             <a href="#process">{t.nav.process}</a>
@@ -316,6 +336,7 @@ export default function App() {
             aria-label="Mobile Navigation"
           >
             <a href="#problems" onClick={handleNavClick}>{t.nav.problems}</a>
+            <a href="#engine" onClick={handleNavClick}>{t.nav.engine}</a>
             <a href="#work" onClick={handleNavClick}>{t.nav.work}</a>
             <a href="#videos" onClick={handleNavClick}>{t.nav.videos}</a>
             <a href="#process" onClick={handleNavClick}>{t.nav.process}</a>
@@ -398,85 +419,74 @@ export default function App() {
               </div>
             </div>
 
-            {/* Founder Trust & Direct Inquiry Card */}
+            {/* Interactive 3D Physics Lanyard Studio Pass + Live 15s Showreel Dock */}
             {t.hero.founderCard && (
-              <aside className="founder-card hero-anim">
-                <div className="founder-card-head">
-                  <img
-                    src="/assets/amir_avatar.webp"
-                    alt={t.hero.founderCard.name}
-                    className="founder-avatar"
-                    width="64"
-                    height="64"
-                  />
-                  <div>
-                    <h2 className="founder-name">{t.hero.founderCard.name}</h2>
-                    <p className="founder-role">{t.hero.founderCard.role}</p>
-                    <span className="founder-loc">
-                      <MapPin size={12} />
-                      {t.hero.founderCard.location}
-                    </span>
-                  </div>
-                </div>
-
-                {studioShowreel && (
-                  <button
-                    type="button"
-                    className="founder-reel-preview"
-                    data-cursor="PLAY ▶"
-                    aria-label={studioShowreel.title}
-                    onClick={() => {
-                      soundEngine.playClick();
-                      setActiveVideo(studioShowreel);
-                    }}
-                  >
-                    <video
-                      src={studioShowreel.src}
-                      poster={studioShowreel.thumb}
-                      className="founder-reel-video"
-                      autoPlay
-                      muted
-                      loop
-                      playsInline
-                      preload="metadata"
-                    />
-                    <span className="founder-reel-badge">
-                      <span className="pulse-dot" />
-                      {t.hero.founderCard.reelBadge}
-                    </span>
-                    <span className="founder-reel-play">
-                      <Play size={13} fill="currentColor" />
-                      {t.hero.founderCard.reelCta}
-                    </span>
-                  </button>
-                )}
-
-                <div className="founder-proof-row">
-                  {t.hero.founderCard.proof.map((item, i) => (
-                    <div key={i} className="founder-proof-item">
-                      <strong>{item.val}</strong>
-                      <span>{item.lbl}</span>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="founder-hook-box">
-                  <p>{t.hero.founderCard.hook}</p>
-                </div>
-
-                <a
-                  href={buildWaLink(
+              <aside className="hero-studio-stage hero-anim">
+                <LanyardBadge
+                  founderCard={t.hero.founderCard}
+                  lang={lang}
+                  waHref={buildWaLink(
                     'Hi Amir, here is my Instagram/brand page — what do you recommend we build first?',
                     'أهلاً أمير، دي صفحة البراند بتاعي — تقترح نبدأ بإيه الأول؟'
                   )}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn-primary founder-cta-btn"
-                >
-                  <MessageCircle size={16} />
-                  {t.hero.founderCard.cta}
-                  <ArrowUpRight size={16} />
-                </a>
+                />
+
+                <div className="hero-reel-dock">
+                  {studioShowreel && (
+                    <button
+                      type="button"
+                      className="founder-reel-preview"
+                      data-cursor="PLAY ▶"
+                      aria-label={studioShowreel.title}
+                      onClick={() => {
+                        soundEngine.playClick();
+                        setActiveVideo(studioShowreel);
+                      }}
+                    >
+                      <video
+                        src={studioShowreel.src}
+                        poster={studioShowreel.thumb}
+                        className="founder-reel-video"
+                        autoPlay
+                        muted
+                        loop
+                        playsInline
+                        preload="metadata"
+                      />
+                      <span className="founder-reel-badge">
+                        <span className="pulse-dot" />
+                        {t.hero.founderCard.reelBadge}
+                      </span>
+                      <span className="founder-reel-play">
+                        <Play size={13} fill="currentColor" />
+                        {t.hero.founderCard.reelCta}
+                      </span>
+                    </button>
+                  )}
+
+                  <div className="founder-proof-row">
+                    {t.hero.founderCard.proof.map((item, i) => (
+                      <div key={i} className="founder-proof-item">
+                        <strong>{item.val}</strong>
+                        <span>{item.lbl}</span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <a
+                    href={buildWaLink(
+                      'Hi Amir, here is my Instagram/brand page — what do you recommend we build first?',
+                      'أهلاً أمير، دي صفحة البراند بتاعي — تقترح نبدأ بإيه الأول؟'
+                    )}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn-primary founder-cta-btn"
+                  >
+                    <MessageCircle size={16} />
+                    {t.hero.founderCard.cta}
+                    <ArrowUpRight size={16} />
+                  </a>
+                </div>
               </aside>
             )}
           </div>
@@ -553,6 +563,9 @@ export default function App() {
             </div>
           </section>
         )}
+
+        {/* 01.5 / INTERACTIVE LIVE SALES ENGINE SIMULATOR */}
+        {t.salesEngine && <SalesEngineSimulator data={t.salesEngine} lang={lang} />}
 
         {/* SCROLL TEXT ILLUMINATION STATEMENT */}
         <section className="statement-section">
