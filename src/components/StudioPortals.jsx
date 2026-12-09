@@ -45,6 +45,23 @@ export default function StudioPortals({
     onPortalModalChange?.(Boolean(openDoorId));
   }, [openDoorId, onPortalModalChange]);
 
+  // Listen for direct clicks / hovers on the 3D WebGL doors via Raycaster
+  useEffect(() => {
+    const on3DHover = (e) => setHoveredDoorId(e.detail?.id ?? null);
+    const on3DSelect = (e) => {
+      if (e.detail?.id) {
+        soundEngine.playClick();
+        setOpenDoorId(e.detail.id);
+      }
+    };
+    window.addEventListener('amir:door-hover-3d', on3DHover);
+    window.addEventListener('amir:door-select-3d', on3DSelect);
+    return () => {
+      window.removeEventListener('amir:door-hover-3d', on3DHover);
+      window.removeEventListener('amir:door-select-3d', on3DSelect);
+    };
+  }, []);
+
   useEffect(() => {
     if (!openDoorId) return;
     const onKey = (e) => {
@@ -65,71 +82,66 @@ export default function StudioPortals({
 
   return (
     <>
-      <section id="portals" className="stage-section portals-stage">
-        <div className="container stage-frame">
-          {/* Top Minimal Floating Title */}
-          <div className="stage-top-bar">
-            <span className="section-tag">{portalsData.tag}</span>
-            <h2 className="stage-title">{portalsData.title}</h2>
-            <p className="stage-sub">{portalsData.desc}</p>
-          </div>
-
-          {/* Open Unobstructed 3D Portal Viewport — click hotspots align with 3D doors */}
-          <div className="stage-3d-window portals-window" aria-hidden="true">
-            <div className="portals-hint-pill">
-              <Sparkles size={13} />
-              <span>{portalsData.hint}</span>
-            </div>
-          </div>
-
-          {/* Bottom 4 Interactive Portal Triggers aligned directly under the 4 3D Doors */}
-          <div className="portals-dock" dir="ltr">
-            {portalsData.doors.map((door, idx) => {
-              const Icon = DOOR_ICONS[door.id] || Globe;
-              const isHovered = hoveredDoorId === door.id;
-              return (
-                <button
-                  key={door.id}
-                  type="button"
-                  className={`portal-trigger ${isHovered ? 'is-hovered' : ''}`}
-                  style={{
-                    '--door-color': door.accent,
-                    '--door-rgb': door.accentRgb,
-                  }}
-                  dir={lang === 'ar' ? 'rtl' : 'ltr'}
-                  onMouseEnter={() => {
-                    soundEngine.playHover();
-                    setHoveredDoorId(door.id);
-                  }}
-                  onMouseLeave={() => setHoveredDoorId(null)}
-                  onFocus={() => setHoveredDoorId(door.id)}
-                  onBlur={() => setHoveredDoorId(null)}
-                  onClick={() => {
-                    soundEngine.playClick();
-                    setOpenDoorId(door.id);
-                  }}
-                  data-cursor={lang === 'ar' ? 'ادخل ↗' : 'ENTER ↗'}
-                >
-                  <div className="portal-trigger-head">
-                    <span className="portal-trigger-icon">
-                      <Icon size={18} />
-                    </span>
-                    <span className="portal-trigger-num">0{idx + 1}</span>
-                  </div>
-                  <h3 className="portal-trigger-title">{door.title}</h3>
-                  <p className="portal-trigger-sub">{door.subtitle}</p>
-                  <span className="portal-trigger-cta">
-                    {portalsData.enterBtn}
-                    <ArrowUpRight size={14} />
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+      <div className="chapter-panel panel-enter portals-chapter-panel">
+        {/* Clean Minimal Top Title */}
+        <div className="portals-top-header">
+          <span className="chapter-tag">{portalsData.tag}</span>
+          <h2 className="chapter-h2">{portalsData.title}</h2>
+          <p className="chapter-lead">{portalsData.desc}</p>
         </div>
-      </section>
 
-      {/* Luxury Portal Showcase Drawer / Modal when entering any of the 4 Doors */}
+        {/* Open Center Window — 4 Standing Solid 3D Doors live right here */}
+        <div className="portals-3d-spacer" aria-hidden="true">
+          <span className="portals-floating-hint">
+            <Sparkles size={12} />
+            {portalsData.hint}
+          </span>
+        </div>
+
+        {/* 4 Interactive Portal Dock Cards Directly Beneath the 4 3D Doors */}
+        <div className="portals-dock" dir="ltr">
+          {portalsData.doors.map((door, idx) => {
+            const Icon = DOOR_ICONS[door.id] || Globe;
+            const isHovered = hoveredDoorId === door.id;
+            return (
+              <button
+                key={door.id}
+                type="button"
+                className={`portal-trigger ${isHovered ? 'is-hovered' : ''}`}
+                style={{
+                  '--door-color': door.accent,
+                  '--door-rgb': door.accentRgb,
+                }}
+                dir={lang === 'ar' ? 'rtl' : 'ltr'}
+                onMouseEnter={() => {
+                  soundEngine.playHover();
+                  setHoveredDoorId(door.id);
+                }}
+                onMouseLeave={() => setHoveredDoorId(null)}
+                onClick={() => {
+                  soundEngine.playClick();
+                  setOpenDoorId(door.id);
+                }}
+              >
+                <div className="portal-trigger-head">
+                  <span className="portal-trigger-icon">
+                    <Icon size={17} />
+                  </span>
+                  <span className="portal-trigger-num">0{idx + 1}</span>
+                </div>
+                <h3 className="portal-trigger-title">{door.title}</h3>
+                <p className="portal-trigger-sub">{door.subtitle}</p>
+                <span className="portal-trigger-cta">
+                  {portalsData.enterBtn}
+                  <ArrowUpRight size={14} />
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Luxury Portal Showcase Modal */}
       {openDoor && (
         <div
           className="portal-modal-backdrop"
@@ -163,7 +175,6 @@ export default function StudioPortals({
             </div>
 
             <div className="portal-modal-body">
-              {/* DOOR 1: WEBSITES & STORES */}
               {openDoor.id === 'websites' && (
                 <div className="portal-items-grid">
                   {websiteProjects.map((p) => (
@@ -185,7 +196,7 @@ export default function StudioPortals({
                             href={p.url}
                             target="_blank"
                             rel="noreferrer"
-                            className="btn-primary portal-sm-btn"
+                            className="btn-accent btn-sm"
                           >
                             {lang === 'ar' ? 'افتح الموقع لايف' : 'Open Live Site'}
                             <ArrowUpRight size={14} />
@@ -193,12 +204,12 @@ export default function StudioPortals({
                           <a
                             href={buildWaLink(
                               lang === 'ar'
-                                ? `أهلاً أمير، شفت مشروع ${p.name} جوه باب المواقع وعايز زيه لبراند/مشروعي.`
-                                : `Hi Amir, I saw ${p.name} in your Websites portal and want something similar for my brand.`
+                                ? `أهلاً أمير، شفت مشروع ${p.name} وعايز زيه لبراند/مشروعي.`
+                                : `Hi Amir, I saw ${p.name} and want a similar site for my brand.`
                             )}
                             target="_blank"
                             rel="noreferrer"
-                            className="btn-ghost portal-sm-btn"
+                            className="btn-outline btn-sm"
                           >
                             <MessageCircle size={14} />
                             {lang === 'ar' ? 'اطلب زيه' : 'Request Similar'}
@@ -210,7 +221,6 @@ export default function StudioPortals({
                 </div>
               )}
 
-              {/* DOOR 2: INTERACTIVE QR MENUS */}
               {openDoor.id === 'qr' && (
                 <div className="portal-items-grid">
                   {qrProjects.map((p) => (
@@ -232,7 +242,7 @@ export default function StudioPortals({
                             href={p.url}
                             target="_blank"
                             rel="noreferrer"
-                            className="btn-primary portal-sm-btn"
+                            className="btn-accent btn-sm"
                           >
                             {lang === 'ar' ? 'جرّب المينيو لايف' : 'Test QR Menu Live'}
                             <ArrowUpRight size={14} />
@@ -241,11 +251,11 @@ export default function StudioPortals({
                             href={buildWaLink(
                               lang === 'ar'
                                 ? 'أهلاً أمير، عايز أعمل مينيو QR تفاعلي بدون PDF للكافيه/المطعم بتاعي.'
-                                : 'Hi Amir, I want an interactive Zero-PDF QR menu for my café/restaurant.'
+                                : 'Hi Amir, I want a Zero-PDF QR menu for my café/restaurant.'
                             )}
                             target="_blank"
                             rel="noreferrer"
-                            className="btn-ghost portal-sm-btn"
+                            className="btn-outline btn-sm"
                           >
                             <MessageCircle size={14} />
                             {lang === 'ar' ? 'اطلب لمشروعك' : 'Order for Café'}
@@ -254,7 +264,6 @@ export default function StudioPortals({
                       </div>
                     </article>
                   ))}
-
                   {qrVideos.map((v) => (
                     <article key={v.id} className="portal-project-card">
                       <button
@@ -277,14 +286,14 @@ export default function StudioPortals({
                         <div className="portal-card-actions">
                           <button
                             type="button"
-                            className="btn-primary portal-sm-btn"
+                            className="btn-accent btn-sm"
                             onClick={() => {
                               soundEngine.playClick();
                               onSelectVideo(v);
                             }}
                           >
                             <Play size={14} fill="currentColor" />
-                            {lang === 'ar' ? 'شاهد الإعلان بالصوت' : 'Watch Ad'}
+                            {lang === 'ar' ? 'شغّل الإعلان بالصوت' : 'Watch Ad'}
                           </button>
                         </div>
                       </div>
@@ -293,7 +302,6 @@ export default function StudioPortals({
                 </div>
               )}
 
-              {/* DOOR 3: MOTION COMMERCIALS & SHOWREEL */}
               {openDoor.id === 'motion' && (
                 <div className="portal-items-grid">
                   {motionVideos.map((v) => (
@@ -318,7 +326,7 @@ export default function StudioPortals({
                         <div className="portal-card-actions">
                           <button
                             type="button"
-                            className="btn-primary portal-sm-btn"
+                            className="btn-accent btn-sm"
                             onClick={() => {
                               soundEngine.playClick();
                               onSelectVideo(v);
@@ -334,7 +342,6 @@ export default function StudioPortals({
                 </div>
               )}
 
-              {/* DOOR 4: VIDEO & PODCAST PRODUCTION */}
               {openDoor.id === 'podcast' && (
                 <div className="portal-items-grid">
                   {podcastVideos.map((v) => (
@@ -359,7 +366,7 @@ export default function StudioPortals({
                         <div className="portal-card-actions">
                           <button
                             type="button"
-                            className="btn-primary portal-sm-btn"
+                            className="btn-accent btn-sm"
                             onClick={() => {
                               soundEngine.playClick();
                               onSelectVideo(v);
@@ -372,7 +379,7 @@ export default function StudioPortals({
                             href="https://www.youtube.com/watch?v=AEkcVtQL7Tw"
                             target="_blank"
                             rel="noreferrer"
-                            className="btn-ghost portal-sm-btn"
+                            className="btn-outline btn-sm"
                           >
                             YouTube
                             <ArrowUpRight size={14} />
@@ -389,24 +396,24 @@ export default function StudioPortals({
                       </span>
                       <h4>
                         {lang === 'ar'
-                          ? 'إنتاج ومونتاج حلقات البودكاست والفيديوهات الطويلة والريلز'
-                          : 'Podcast, YouTube & Viral Short-Form Video Production'}
+                          ? 'إنتاج ومونتاج حلقات البودكاست والفيديوهات والريلز'
+                          : 'Podcast, YouTube & Viral Short-Form Production'}
                       </h4>
                       <p>
                         {lang === 'ar'
                           ? 'هندسة صوت احترافية، تقطيع ريلز تشد الانتباه، وتدرج لوني وإخراج مرئي جاهز ليوتيوب وإنستغرام وتيك توك.'
-                          : 'Studio audio mastering, scroll-stopping short clips, pacing, and color grading built for YouTube, Reels, and TikTok.'}
+                          : 'Studio audio mastering, scroll-stopping short clips, pacing, and color grading ready for YouTube, Reels, and TikTok.'}
                       </p>
                       <div className="portal-card-actions">
                         <a
                           href={buildWaLink(
                             lang === 'ar'
-                              ? 'أهلاً أمير، مهتم بخدمة إنتاج ومونتاج البودكاست والفيديوهات لقناتي/براندى.'
-                              : 'Hi Amir, I am interested in your Video & Podcast production services.'
+                              ? 'أهلاً أمير، مهتم بخدمة إنتاج ومونتاج البودكاست والفيديوهات.'
+                              : 'Hi Amir, I am interested in your Video & Podcast production service.'
                           )}
                           target="_blank"
                           rel="noreferrer"
-                          className="btn-primary portal-sm-btn"
+                          className="btn-accent btn-sm"
                         >
                           <MessageCircle size={14} />
                           {lang === 'ar' ? 'تواصل على واتساب' : 'Discuss on WhatsApp'}

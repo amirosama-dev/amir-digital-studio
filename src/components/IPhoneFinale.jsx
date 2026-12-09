@@ -39,11 +39,11 @@ export default function IPhoneFinale({ finaleData, footerData, lang = 'ar' }) {
   )}`;
 
   return (
-    <section id="contact" className="stage-section finale-stage">
-      <div className="container finale-layout">
-        {/* Left/Right Closing Narrative & 3 Fast Process Steps */}
-        <div className="finale-copy">
-          <span className="section-tag">{finaleData.tag}</span>
+    <div className="chapter-panel panel-enter finale-chapter-panel">
+      <div className="finale-layout">
+        {/* Closing Frosted Card + 3 Fast Steps */}
+        <div className="finale-glass-card">
+          <span className="chapter-tag">{finaleData.tag}</span>
           <h2 className="finale-title">{finaleData.title}</h2>
           <p className="finale-desc">{finaleData.sub}</p>
 
@@ -226,6 +226,6 @@ export default function IPhoneFinale({ finaleData, footerData, lang = 'ar' }) {
           </div>
         </div>
       </div>
-    </section>
+    </div>
   );
 }

@@ -1,111 +1,123 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 
-const SCULPTURE_VERTEX_SHADER = `
-  uniform float uTime;
-  uniform float uShock;
-  uniform vec2 uMouse;
+function createLaptopScreenTexture() {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 320;
+  const ctx = c.getContext('2d');
 
-  varying vec3 vNormal;
-  varying vec3 vWorldPos;
+  // Deep obsidian store UI
+  const bg = ctx.createLinearGradient(0, 0, 512, 320);
+  bg.addColorStop(0, '#071422');
+  bg.addColorStop(1, '#040912');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 512, 320);
 
-  float silkWave(vec3 p, float t) {
-    return sin(p.x * 1.8 + t * 0.85) * cos(p.y * 1.6 - t * 0.7)
-      + 0.45 * sin(p.z * 2.4 + p.x * 1.2 + t * 1.1);
-  }
+  // Top browser nav bar
+  ctx.fillStyle = 'rgba(255,255,255,0.06)';
+  ctx.fillRect(0, 0, 512, 34);
+  ['#ff5f56', '#ffbd2e', '#27c93f'].forEach((col, i) => {
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.arc(20 + i * 18, 17, 5, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.fillStyle = '#00f0ff';
+  ctx.font = 'bold 13px monospace';
+  ctx.fillText('AMIR // LIVE STOREFRONT', 90, 21);
 
-  void main() {
-    vec3 pos = position;
-    float wave = silkWave(pos, uTime);
-    float disp = wave * 0.05 + sin(length(pos) * 9.0 - uTime * 14.0) * uShock * 0.1;
-    vec3 displaced = pos + normal * disp;
+  // Hero store card left
+  ctx.fillStyle = 'rgba(0,240,255,0.12)';
+  ctx.strokeStyle = 'rgba(0,240,255,0.55)';
+  ctx.lineWidth = 2;
+  ctx.fillRect(26, 56, 235, 170);
+  ctx.strokeRect(26, 56, 235, 170);
 
-    vNormal = normalize(normalMatrix * normal);
-    vec4 worldPosition = modelMatrix * vec4(displaced, 1.0);
-    vWorldPos = worldPosition.xyz;
-    gl_Position = projectionMatrix * viewMatrix * worldPosition;
-  }
-`;
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 24px sans-serif';
+  ctx.fillText('NOIR OUD', 44, 102);
+  ctx.fillStyle = '#e8cfa0';
+  ctx.font = 'bold 15px monospace';
+  ctx.fillText('2,850 EGP • 100ML', 44, 134);
 
-const SCULPTURE_FRAGMENT_SHADER = `
-  uniform vec3 uAccent;
-  uniform float uTime;
-  uniform float uShock;
+  // CTA pill inside laptop screen
+  ctx.fillStyle = '#00f0ff';
+  ctx.fillRect(44, 162, 165, 38);
+  ctx.fillStyle = '#030812';
+  ctx.font = 'bold 14px sans-serif';
+  ctx.fillText('ORDER WHATSAPP ->', 56, 186);
 
-  varying vec3 vNormal;
-  varying vec3 vWorldPos;
+  // Right product visual card
+  const prodGrad = ctx.createRadialGradient(380, 145, 12, 380, 145, 95);
+  prodGrad.addColorStop(0, '#e8cfa0');
+  prodGrad.addColorStop(0.5, '#6b4d23');
+  prodGrad.addColorStop(1, '#121826');
+  ctx.fillStyle = prodGrad;
+  ctx.fillRect(282, 56, 204, 170);
+  ctx.strokeStyle = 'rgba(232,207,160,0.65)';
+  ctx.strokeRect(282, 56, 204, 170);
 
-  void main() {
-    vec3 N = normalize(vNormal);
-    vec3 V = normalize(cameraPosition - vWorldPos);
-    float ndotv = max(dot(N, V), 0.0);
+  // Bottom KPI strip
+  ctx.fillStyle = 'rgba(255,255,255,0.06)';
+  ctx.fillRect(26, 244, 460, 52);
+  ctx.fillStyle = '#34d399';
+  ctx.font = 'bold 18px monospace';
+  ctx.fillText('+340% CONVERSION   |   24/7 LIVE CHECKOUT', 42, 276);
 
-    float fresnelSoft = pow(1.0 - ndotv, 2.2);
-    float fresnelSharp = pow(1.0 - ndotv, 4.6);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
 
-    vec3 L_key = normalize(vec3(5.0, 7.0, 6.0));
-    vec3 L_fill = normalize(vec3(-6.0, -2.0, 4.0));
-    vec3 H_key = normalize(L_key + V);
-    vec3 H_fill = normalize(L_fill + V);
+function createReelScreenTexture() {
+  const c = document.createElement('canvas');
+  c.width = 270;
+  c.height = 480;
+  const ctx = c.getContext('2d');
 
-    float diffKey = max(dot(N, L_key), 0.0);
-    float specKey = pow(max(dot(N, H_key), 0.0), 64.0);
-    float specFill = pow(max(dot(N, H_fill), 0.0), 28.0);
+  const bg = ctx.createLinearGradient(0, 0, 270, 480);
+  bg.addColorStop(0, '#141a29');
+  bg.addColorStop(0.5, '#090d16');
+  bg.addColorStop(1, '#1d150c');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 270, 480);
 
-    vec3 obsidian = vec3(0.025, 0.032, 0.052);
-    vec3 champagne = vec3(0.95, 0.84, 0.62);
-    vec3 platinum = vec3(0.76, 0.84, 0.98);
+  // Glowing golden/cyan center flare
+  const rad = ctx.createRadialGradient(135, 220, 15, 135, 220, 150);
+  rad.addColorStop(0, 'rgba(0, 240, 255, 0.48)');
+  rad.addColorStop(0.55, 'rgba(232, 207, 160, 0.22)');
+  rad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = rad;
+  ctx.fillRect(0, 0, 270, 480);
 
-    vec3 color = obsidian;
-    color += vec3(0.08, 0.10, 0.16) * diffKey;
-    color += mix(vec3(1.0), champagne, 0.35) * specKey * 1.4;
-    color += platinum * specFill * 0.45;
-    color += uAccent * fresnelSoft * (0.78 + uShock * 1.1);
-    color += mix(vec3(1.0), uAccent, 0.55) * fresnelSharp * (1.45 + uShock * 1.2);
+  // Top badge
+  ctx.fillStyle = 'rgba(0,240,255,0.2)';
+  ctx.fillRect(24, 28, 128, 28);
+  ctx.fillStyle = '#00f0ff';
+  ctx.font = 'bold 13px monospace';
+  ctx.fillText('REELS • 9:16', 38, 47);
 
-    gl_FragColor = vec4(color, 0.96);
-  }
-`;
+  // Bottom bar UI
+  ctx.fillStyle = 'rgba(255,255,255,0.88)';
+  ctx.font = 'bold 20px sans-serif';
+  ctx.fillText('BRAND AD', 24, 396);
+  ctx.fillStyle = '#e8cfa0';
+  ctx.font = 'bold 14px monospace';
+  ctx.fillText('SCROLL-STOPPING', 24, 424);
 
-const FLOOR_VERTEX_SHADER = `
-  uniform float uTime;
-  uniform float uScroll;
-  varying vec2 vUv;
-  varying float vElev;
+  // Progress bar at bottom
+  ctx.fillStyle = 'rgba(255,255,255,0.18)';
+  ctx.fillRect(24, 448, 222, 5);
+  ctx.fillStyle = '#00f0ff';
+  ctx.fillRect(24, 448, 154, 5);
 
-  void main() {
-    vUv = uv;
-    vec3 pos = position;
-    float wave = sin(pos.x * 0.25 + uTime * 0.4) * cos(pos.y * 0.2 - uTime * 0.3 + uScroll * 8.0);
-    pos.z += wave * 0.32;
-    vElev = wave;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
-  }
-`;
-
-const FLOOR_FRAGMENT_SHADER = `
-  uniform vec3 uAccent;
-  varying vec2 vUv;
-  varying float vElev;
-
-  void main() {
-    vec2 scaled = vec2(vUv.x * 30.0, vUv.y * 74.0);
-    vec2 grid = abs(fract(scaled - 0.5) - 0.5) / fwidth(scaled);
-    float line = 1.0 - min(min(grid.x, grid.y), 1.0);
-
-    vec2 cell = abs(fract(scaled) - 0.5);
-    float dotNode = smoothstep(0.072, 0.016, length(cell));
-
-    float edgeX = smoothstep(0.5, 0.1, abs(vUv.x - 0.5));
-    float edgeY = smoothstep(0.5, 0.04, abs(vUv.y - 0.5));
-    float fade = edgeX * edgeY;
-
-    vec3 baseCol = mix(vec3(0.36, 0.48, 0.68), uAccent, 0.68);
-    float alpha = (line * 0.14 + dotNode * 0.34) * fade * (0.74 + vElev * 0.24);
-
-    gl_FragColor = vec4(baseCol, alpha);
-  }
-`;
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
 
 function createBokehTexture() {
   const size = 64;
@@ -113,25 +125,41 @@ function createBokehTexture() {
   c.width = size;
   c.height = size;
   const ctx = c.getContext('2d');
-  const grad = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-  grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
-  grad.addColorStop(0.28, 'rgba(255, 255, 255, 0.72)');
-  grad.addColorStop(0.62, 'rgba(255, 255, 255, 0.18)');
-  grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
-  ctx.fillStyle = grad;
+  const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, 'rgba(255,255,255,1)');
+  g.addColorStop(0.35, 'rgba(255,255,255,0.55)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g;
   ctx.fillRect(0, 0, size, size);
   const tex = new THREE.CanvasTexture(c);
   tex.needsUpdate = true;
   return tex;
 }
 
-export default function Scene3D({ accentHex = '#00F0FF', scrollRef, active = true }) {
+// 4 completely distinct atmospheric backdrop gradients matching each chapter
+const SCENE_BACKDROPS = [
+  // 0: Hero — Deep Midnight Velvet Blue-Obsidian
+  { top: '#081226', bottom: '#03050a', accent: '#00f0ff' },
+  // 1: Sales Engine — Rich Deep Royal Teal-Navy (inspired by high-contrast diorama)
+  { top: '#071f33', bottom: '#020810', accent: '#00f0ff' },
+  // 2: 4 Studio Doors — Architectural Warm Dark Slate & Obsidian
+  { top: '#181e2c', bottom: '#090b10', accent: '#e8cfa0' },
+  // 3: iPhone Finale — Warm Executive Charcoal & Champagne Amber
+  { top: '#1c1512', bottom: '#080707', accent: '#22c55e' },
+];
+
+export default function Scene3D({ activeScene = 0, lang = 'ar' }) {
   const canvasRef = useRef(null);
-  const activeRef = useRef(active);
+  const activeSceneRef = useRef(activeScene);
+  const langRef = useRef(lang);
 
   useEffect(() => {
-    activeRef.current = active;
-  }, [active]);
+    activeSceneRef.current = activeScene;
+  }, [activeScene]);
+
+  useEffect(() => {
+    langRef.current = lang;
+  }, [lang]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -141,15 +169,14 @@ export default function Scene3D({ accentHex = '#00F0FF', scrollRef, active = tru
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x04050a, 0.03);
 
     const camera = new THREE.PerspectiveCamera(
-      46,
+      42,
       window.innerWidth / window.innerHeight,
       0.1,
-      160
+      100
     );
-    camera.position.set(0, 0.4, isMobile ? 11.2 : 9.4);
+    camera.position.set(0, 0.2, 10);
 
     const renderer = new THREE.WebGLRenderer({
       canvas,
@@ -159,12 +186,8 @@ export default function Scene3D({ accentHex = '#00F0FF', scrollRef, active = tru
     });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
-
-    const cyan = new THREE.Color(accentHex);
-    const gold = new THREE.Color('#E8CFA0');
-    const emerald = new THREE.Color('#22C55E');
-    const amber = new THREE.Color('#DFA15E');
-    const white = new THREE.Color('#FFFFFF');
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
 
     const disposables = [];
     const track = (x) => {
@@ -172,292 +195,238 @@ export default function Scene3D({ accentHex = '#00F0FF', scrollRef, active = tru
       return x;
     };
 
-    // Scene lighting for crisp metallic & glass 3D shapes
-    const ambientLight = new THREE.AmbientLight(0x88b4e6, 0.65);
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
-    keyLight.position.set(8, 14, 12);
-    const cyanPoint1 = new THREE.PointLight(0x00f0ff, 2.8, 32);
-    cyanPoint1.position.set(0, 3.5, -24);
-    const cyanPoint2 = new THREE.PointLight(0x00f0ff, 2.4, 34);
-    cyanPoint2.position.set(0, 4.0, -52);
-    const goldPoint = new THREE.PointLight(0xe8cfa0, 2.2, 30);
-    goldPoint.position.set(-4, 4.5, -78);
-    scene.add(ambientLight, keyLight, cyanPoint1, cyanPoint2, goldPoint);
+    // Rich 3-Point Studio Lighting Rig (shifts color temperature smoothly per chapter)
+    const hemiLight = new THREE.HemisphereLight(0xaad4ff, 0x101828, 0.95);
+    const keyLight = new THREE.DirectionalLight(0xfff6e8, 1.85);
+    keyLight.position.set(6, 11, 9);
+    const rimLight = new THREE.DirectionalLight(0x00f0ff, 1.45);
+    rimLight.position.set(-8, 4, -6);
+    const accentSpot = new THREE.PointLight(0x00f0ff, 3.2, 28);
+    accentSpot.position.set(0, 4.5, 4);
+    scene.add(hemiLight, keyLight, rimLight, accentSpot);
 
-    // Shared materials
-    const matObsidianBody = track(
+    // High-Craft PBR Materials (Solid glossy/metallic studio look, NOT wireframe junk!)
+    const matTitanium = track(
       new THREE.MeshStandardMaterial({
-        color: 0x0b101b,
-        metalness: 0.78,
-        roughness: 0.22,
+        color: 0x1e2636,
+        metalness: 0.85,
+        roughness: 0.24,
       })
     );
-    const matDarkGlass = track(
+    const matDarkMarble = track(
+      new THREE.MeshStandardMaterial({
+        color: 0x101521,
+        metalness: 0.35,
+        roughness: 0.32,
+      })
+    );
+    const matChampagneGold = track(
+      new THREE.MeshStandardMaterial({
+        color: 0xe6c88a,
+        metalness: 0.92,
+        roughness: 0.18,
+      })
+    );
+    const matPolishedCyan = track(
+      new THREE.MeshStandardMaterial({
+        color: 0x00e5ff,
+        emissive: 0x00b8d4,
+        emissiveIntensity: 0.65,
+        metalness: 0.4,
+        roughness: 0.16,
+      })
+    );
+    const matSapphireGlass = track(
       new THREE.MeshPhysicalMaterial({
-        color: 0x07101f,
-        metalness: 0.25,
-        roughness: 0.14,
-        transparent: true,
-        opacity: 0.72,
+        color: 0x1ea8ff,
+        emissive: 0x053860,
+        emissiveIntensity: 0.45,
+        metalness: 0.15,
+        roughness: 0.08,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.08,
       })
     );
-    const matCyanGlow = track(
-      new THREE.MeshBasicMaterial({
-        color: cyan,
-        transparent: true,
-        opacity: 0.85,
-        blending: THREE.AdditiveBlending,
+    const matEmeraldCore = track(
+      new THREE.MeshStandardMaterial({
+        color: 0x22c55e,
+        emissive: 0x16a34a,
+        emissiveIntensity: 0.72,
+        metalness: 0.3,
+        roughness: 0.18,
       })
     );
-    const matCyanSoft = track(
-      new THREE.MeshBasicMaterial({
-        color: cyan,
-        transparent: true,
-        opacity: 0.36,
-        blending: THREE.AdditiveBlending,
-      })
-    );
-    const matGoldGlow = track(
-      new THREE.MeshBasicMaterial({
-        color: gold,
-        transparent: true,
-        opacity: 0.75,
-        blending: THREE.AdditiveBlending,
-      })
-    );
-    const matGoldSoft = track(
-      new THREE.MeshBasicMaterial({
-        color: gold,
-        transparent: true,
-        opacity: 0.3,
-        blending: THREE.AdditiveBlending,
-      })
-    );
-    const matEmeraldGlow = track(
-      new THREE.MeshBasicMaterial({
-        color: emerald,
-        transparent: true,
-        opacity: 0.88,
-        blending: THREE.AdditiveBlending,
-      })
-    );
-    const matCyanLine = track(
-      new THREE.LineBasicMaterial({
-        color: cyan,
-        transparent: true,
-        opacity: 0.75,
-        blending: THREE.AdditiveBlending,
-      })
-    );
-    const matGoldLine = track(
-      new THREE.LineBasicMaterial({
-        color: gold,
-        transparent: true,
-        opacity: 0.62,
-        blending: THREE.AdditiveBlending,
-      })
-    );
-    const matWhiteGlow = track(
-      new THREE.MeshBasicMaterial({
-        color: white,
-        transparent: true,
-        opacity: 0.42,
-        blending: THREE.AdditiveBlending,
+    const matPedestalTop = track(
+      new THREE.MeshStandardMaterial({
+        color: 0x0d1a2a,
+        metalness: 0.62,
+        roughness: 0.28,
       })
     );
 
-    const sculptureUniforms = {
-      uTime: { value: 0 },
-      uShock: { value: 0 },
-      uMouse: { value: new THREE.Vector2(0, 0) },
-      uAccent: { value: cyan.clone() },
-    };
-    const sculptureMat = track(
-      new THREE.ShaderMaterial({
-        vertexShader: SCULPTURE_VERTEX_SHADER,
-        fragmentShader: SCULPTURE_FRAGMENT_SHADER,
-        uniforms: sculptureUniforms,
-        transparent: true,
-      })
+    const laptopScreenTex = track(createLaptopScreenTexture());
+    const reelScreenTex = track(createReelScreenTexture());
+    const matLaptopScreen = track(
+      new THREE.MeshBasicMaterial({ map: laptopScreenTex })
+    );
+    const matReelScreen = track(
+      new THREE.MeshBasicMaterial({ map: reelScreenTex })
     );
 
     const ringSegs = isMobile ? 64 : 112;
 
     // =========================================================================
-    // WORLD 1 (z = 0): HERO CHAMBER — OBSDIAN STUDIO RING & HOROLOGY SCULPTURE
+    // WORLD 0: HERO AMBIENT CHAMBER — CLEAN FLOATING STUDIO ARCS BEHIND LANYARD
     // =========================================================================
-    const heroGroup = new THREE.Group();
-    heroGroup.position.set(0, 0.25, -0.8);
-    scene.add(heroGroup);
+    const world0 = new THREE.Group();
+    scene.add(world0);
 
-    const heroKnotGeo = track(
-      new THREE.TorusKnotGeometry(1.22, 0.28, isMobile ? 96 : 168, isMobile ? 16 : 28, 2, 3)
+    const heroHalo1 = new THREE.Mesh(
+      track(new THREE.TorusGeometry(3.4, 0.024, 14, ringSegs)),
+      matPolishedCyan
     );
-    const heroKnot = new THREE.Mesh(heroKnotGeo, sculptureMat);
-    heroGroup.add(heroKnot);
-
-    const heroRing1 = new THREE.Mesh(
-      track(new THREE.TorusGeometry(2.65, 0.014, 10, ringSegs)),
-      matCyanSoft
+    heroHalo1.rotation.set(Math.PI * 0.35, Math.PI * 0.2, 0);
+    const heroHalo2 = new THREE.Mesh(
+      track(new THREE.TorusGeometry(4.3, 0.018, 14, ringSegs)),
+      matChampagneGold
     );
-    const heroRing2 = new THREE.Mesh(
-      track(new THREE.TorusGeometry(3.25, 0.01, 10, ringSegs)),
-      matGoldSoft
+    heroHalo2.rotation.set(-Math.PI * 0.24, Math.PI * 0.45, 0);
+    const heroHalo3 = new THREE.Mesh(
+      track(new THREE.TorusGeometry(5.1, 0.014, 12, ringSegs, Math.PI * 1.15)),
+      track(
+        new THREE.MeshBasicMaterial({
+          color: 0xffffff,
+          transparent: true,
+          opacity: 0.28,
+        })
+      )
     );
-    const heroRing3 = new THREE.Mesh(
-      track(new THREE.TorusGeometry(3.85, 0.015, 10, ringSegs, Math.PI * 1.2)),
-      matWhiteGlow
-    );
-    heroRing1.rotation.set(Math.PI * 0.38, Math.PI * 0.14, 0);
-    heroRing2.rotation.set(-Math.PI * 0.28, Math.PI * 0.42, 0);
-    heroRing3.rotation.set(Math.PI * 0.15, -Math.PI * 0.24, 0);
-    heroGroup.add(heroRing1, heroRing2, heroRing3);
+    heroHalo3.rotation.set(Math.PI * 0.14, -Math.PI * 0.3, 0);
+    world0.add(heroHalo1, heroHalo2, heroHalo3);
 
     // =========================================================================
-    // WORLD 2 (z = -25): 3D SALES ENGINE STAGE — 4 SCULPTED OBJECTS + ENERGY ORB
+    // WORLD 1: 3D SALES ENGINE DIORAMA — 4 SOLID SCULPTED OBJECTS ON PEDESTAL
     // =========================================================================
-    const salesGroup = new THREE.Group();
-    salesGroup.position.set(0, -0.65, -25.0);
-    scene.add(salesGroup);
+    const world1 = new THREE.Group();
+    world1.visible = false;
+    scene.add(world1);
 
-    // Glowing obsidian hexagonal command pedestal
-    const pedGeo = track(new THREE.CylinderGeometry(6.1, 6.5, 0.36, 6));
-    const pedMesh = new THREE.Mesh(pedGeo, matObsidianBody);
-    pedMesh.position.y = -1.25;
-    salesGroup.add(pedMesh);
+    // Sleek Architectural Isometric Pedestal (solid brushed navy/titanium)
+    const basePlinthGeo = track(new THREE.CylinderGeometry(4.65, 4.95, 0.42, 6));
+    const basePlinth = new THREE.Mesh(basePlinthGeo, matPedestalTop);
+    basePlinth.position.y = -1.35;
+    world1.add(basePlinth);
 
-    const pedEdgeGeo = track(new THREE.EdgesGeometry(pedGeo));
-    const pedEdges = new THREE.LineSegments(pedEdgeGeo, matCyanLine);
-    pedEdges.position.copy(pedMesh.position);
-    salesGroup.add(pedEdges);
-
-    const pedHalo1 = new THREE.Mesh(
-      track(new THREE.TorusGeometry(6.85, 0.02, 10, ringSegs)),
-      matCyanSoft
+    const baseRimRing = new THREE.Mesh(
+      track(new THREE.TorusGeometry(4.78, 0.036, 12, ringSegs)),
+      matPolishedCyan
     );
-    pedHalo1.rotation.x = Math.PI * 0.5;
-    pedHalo1.position.y = -1.15;
-    const pedHalo2 = new THREE.Mesh(
-      track(new THREE.TorusGeometry(7.55, 0.012, 10, ringSegs)),
-      matGoldSoft
+    baseRimRing.rotation.x = Math.PI * 0.5;
+    baseRimRing.position.y = -1.16;
+    const baseGoldRing = new THREE.Mesh(
+      track(new THREE.TorusGeometry(5.28, 0.02, 10, ringSegs)),
+      matChampagneGold
     );
-    pedHalo2.rotation.x = Math.PI * 0.5;
-    pedHalo2.position.y = -1.25;
-    salesGroup.add(pedHalo1, pedHalo2);
+    baseGoldRing.rotation.x = Math.PI * 0.5;
+    baseGoldRing.position.y = -1.32;
+    world1.add(baseRimRing, baseGoldRing);
 
-    // 4 Station Coordinates (Arc facing the viewer cleanly: Right-to-Left or Left-to-Right balanced)
-    const stationAnchors = [
-      new THREE.Vector3(-4.05, 0.25, 0.85), // 01: Brand Crystal Diamond
-      new THREE.Vector3(-1.35, 0.35, -0.65), // 02: Interactive 3D Laptop
-      new THREE.Vector3(1.35, 0.35, -0.65),  // 03: Vertical Reels Screen + 3D Play
-      new THREE.Vector3(4.05, 0.25, 0.85),   // 04: 24/7 AI Core Orb + Signal Rings
+    // Central Studio Hub Core in middle of pedestal
+    const hubDisk = new THREE.Mesh(
+      track(new THREE.CylinderGeometry(0.95, 1.15, 0.28, 32)),
+      matTitanium
+    );
+    hubDisk.position.y = -1.04;
+    const hubRing = new THREE.Mesh(
+      track(new THREE.TorusGeometry(1.06, 0.025, 10, 48)),
+      matChampagneGold
+    );
+    hubRing.rotation.x = Math.PI * 0.5;
+    hubRing.position.y = -0.9;
+    world1.add(hubDisk, hubRing);
+
+    // 4 Sculpted Stations arranged cleanly in an isometric diamond/arc so ALL 4 are 100% readable
+    const stationCoords = [
+      new THREE.Vector3(-2.85, -0.92, 0.95),  // 01: Brand Diamond Crystal
+      new THREE.Vector3(-0.98, -0.92, -1.35), // 02: Open 3D Studio Laptop
+      new THREE.Vector3(1.45, -0.92, -1.15),  // 03: Vertical Reels + 3D Play
+      new THREE.Vector3(2.85, -0.92, 1.15),   // 04: 24/7 AI Core + WhatsApp Ring
     ];
 
-    const salesStations = [];
-    const padRingGeo = track(new THREE.TorusGeometry(1.05, 0.026, 10, 48));
-    const padDiskGeo = track(new THREE.CylinderGeometry(0.98, 1.08, 0.14, 24));
+    const salesNodes = [];
+    const padCylinderGeo = track(new THREE.CylinderGeometry(0.84, 0.94, 0.18, 28));
+    const padHaloGeo = track(new THREE.TorusGeometry(0.9, 0.028, 10, 48));
 
-    // --- SHAPE 1: Luxury Faceted 3D Brand Crystal Diamond ---
-    const s0Wrap = new THREE.Group();
-    s0Wrap.position.copy(stationAnchors[0]);
-    const diamondGeo = track(new THREE.OctahedronGeometry(0.88, 0));
-    const diamondMesh = new THREE.Mesh(diamondGeo, sculptureMat);
-    diamondMesh.scale.set(0.92, 1.24, 0.92);
-    const diamondEdges = new THREE.LineSegments(
-      track(new THREE.EdgesGeometry(diamondGeo)),
-      matGoldLine
+    // --- SHAPE 1: Polished Faceted Sapphire/Gold Brand Diamond ---
+    const obj0 = new THREE.Group();
+    obj0.position.y = 1.05;
+    const diamondBody = new THREE.Mesh(
+      track(new THREE.OctahedronGeometry(0.74, 0)),
+      matSapphireGlass
     );
-    diamondEdges.scale.copy(diamondMesh.scale);
-    const diamondHalo = new THREE.Mesh(
-      track(new THREE.TorusGeometry(1.22, 0.018, 10, 48)),
-      matGoldGlow
+    diamondBody.scale.set(0.9, 1.28, 0.9);
+    const diamondCollar = new THREE.Mesh(
+      track(new THREE.TorusGeometry(0.98, 0.026, 12, 48)),
+      matChampagneGold
     );
-    diamondHalo.rotation.set(Math.PI * 0.36, 0.2, 0);
-    const s0Object = new THREE.Group();
-    s0Object.add(diamondMesh, diamondEdges, diamondHalo);
-    s0Object.position.y = 0.72;
-    s0Wrap.add(s0Object);
+    diamondCollar.rotation.set(Math.PI * 0.36, 0.25, 0);
+    obj0.add(diamondBody, diamondCollar);
 
-    // --- SHAPE 2: Open 3D Studio Laptop (Interactive Website) ---
-    const s1Wrap = new THREE.Group();
-    s1Wrap.position.copy(stationAnchors[1]);
-    const s1Object = new THREE.Group();
-    s1Object.position.y = 0.56;
-    const laptopBaseGeo = track(new THREE.BoxGeometry(1.62, 0.09, 1.08));
-    const laptopBase = new THREE.Mesh(laptopBaseGeo, matObsidianBody);
-    const laptopBaseEdge = new THREE.LineSegments(
-      track(new THREE.EdgesGeometry(laptopBaseGeo)),
-      matCyanLine
+    // --- SHAPE 2: Realistic Solid 3D Open Studio Laptop with Live Painted Storefront ---
+    const obj1 = new THREE.Group();
+    obj1.position.y = 0.72;
+    const lapBase = new THREE.Mesh(
+      track(new THREE.BoxGeometry(1.56, 0.08, 1.02)),
+      matTitanium
     );
-    const kbGlow = new THREE.Mesh(
-      track(new THREE.PlaneGeometry(1.26, 0.56)),
-      matCyanSoft
+    const lapKeyboard = new THREE.Mesh(
+      track(new THREE.BoxGeometry(1.3, 0.02, 0.56)),
+      matDarkMarble
     );
-    kbGlow.rotation.x = -Math.PI * 0.5;
-    kbGlow.position.set(0, 0.052, 0.04);
+    lapKeyboard.position.set(0, 0.048, -0.02);
+    const lapTrackpad = new THREE.Mesh(
+      track(new THREE.BoxGeometry(0.42, 0.015, 0.26)),
+      matPolishedCyan
+    );
+    lapTrackpad.position.set(0, 0.045, 0.34);
 
-    const lidPivot = new THREE.Group();
-    lidPivot.position.set(0, 0.04, -0.52);
-    lidPivot.rotation.x = -0.22;
-    const lidGeo = track(new THREE.BoxGeometry(1.62, 1.04, 0.06));
-    const lidMesh = new THREE.Mesh(lidGeo, matObsidianBody);
-    lidMesh.position.set(0, 0.52, 0);
-    const lidEdge = new THREE.LineSegments(
-      track(new THREE.EdgesGeometry(lidGeo)),
-      matCyanLine
+    const lidGroup = new THREE.Group();
+    lidGroup.position.set(0, 0.04, -0.49);
+    lidGroup.rotation.x = -0.22;
+    const lidBack = new THREE.Mesh(
+      track(new THREE.BoxGeometry(1.56, 0.98, 0.055)),
+      matTitanium
     );
-    lidEdge.position.copy(lidMesh.position);
-    const screenPlane = new THREE.Mesh(
-      track(new THREE.PlaneGeometry(1.46, 0.88)),
-      matCyanGlow
+    lidBack.position.set(0, 0.49, 0);
+    const lidScreen = new THREE.Mesh(
+      track(new THREE.PlaneGeometry(1.44, 0.88)),
+      matLaptopScreen
     );
-    screenPlane.position.set(0, 0.52, 0.036);
-    // UI wireframe accent bars floating slightly off screen
-    const uiBar1 = new THREE.Mesh(
-      track(new THREE.BoxGeometry(0.95, 0.14, 0.02)),
-      matWhiteGlow
-    );
-    uiBar1.position.set(0, 0.7, 0.07);
-    const uiBar2 = new THREE.Mesh(
-      track(new THREE.BoxGeometry(0.55, 0.34, 0.02)),
-      matGoldGlow
-    );
-    uiBar2.position.set(-0.3, 0.36, 0.08);
-    const uiBar3 = new THREE.Mesh(
-      track(new THREE.BoxGeometry(0.55, 0.34, 0.02)),
-      matCyanSoft
-    );
-    uiBar3.position.set(0.32, 0.36, 0.08);
+    lidScreen.position.set(0, 0.49, 0.032);
+    lidGroup.add(lidBack, lidScreen);
+    obj1.add(lapBase, lapKeyboard, lapTrackpad, lidGroup);
 
-    lidPivot.add(lidMesh, lidEdge, screenPlane, uiBar1, uiBar2, uiBar3);
-    s1Object.add(laptopBase, laptopBaseEdge, kbGlow, lidPivot);
-    s1Wrap.add(s1Object);
-
-    // --- SHAPE 3: Vertical 9:16 Reels Screen + Floating 3D Play Prism ---
-    const s2Wrap = new THREE.Group();
-    s2Wrap.position.copy(stationAnchors[2]);
-    const s2Object = new THREE.Group();
-    s2Object.position.y = 0.72;
-    const reelFrameGeo = track(new THREE.BoxGeometry(0.92, 1.54, 0.09));
-    const reelFrame = new THREE.Mesh(reelFrameGeo, matObsidianBody);
-    const reelEdges = new THREE.LineSegments(
-      track(new THREE.EdgesGeometry(reelFrameGeo)),
-      matGoldLine
+    // --- SHAPE 3: Solid Vertical 9:16 Reels Screen + Extruded 3D Play Prism + Studio Lights ---
+    const obj2 = new THREE.Group();
+    obj2.position.y = 1.02;
+    const reelBody = new THREE.Mesh(
+      track(new THREE.BoxGeometry(0.88, 1.5, 0.1)),
+      matTitanium
     );
-    const reelScreen = new THREE.Mesh(
+    const reelFace = new THREE.Mesh(
       track(new THREE.PlaneGeometry(0.78, 1.38)),
-      matDarkGlass
+      matReelScreen
     );
-    reelScreen.position.z = 0.052;
-    // 3D Floating Play Triangle Prism in front of screen
+    reelFace.position.z = 0.055;
+
     const playShape = new THREE.Shape();
-    playShape.moveTo(-0.22, -0.26);
-    playShape.lineTo(0.3, 0);
-    playShape.lineTo(-0.22, 0.26);
+    playShape.moveTo(-0.2, -0.24);
+    playShape.lineTo(0.28, 0);
+    playShape.lineTo(-0.2, 0.24);
     playShape.closePath();
     const playGeo = track(
       new THREE.ExtrudeGeometry(playShape, {
-        depth: 0.12,
+        depth: 0.14,
         bevelEnabled: true,
         bevelThickness: 0.03,
         bevelSize: 0.03,
@@ -465,313 +434,290 @@ export default function Scene3D({ accentHex = '#00F0FF', scrollRef, active = tru
       })
     );
     playGeo.center();
-    const playMesh = new THREE.Mesh(playGeo, matCyanGlow);
-    playMesh.position.set(0.02, 0.04, 0.24);
-    // Flanking studio light tubes
-    const tubeGeo = track(new THREE.BoxGeometry(0.055, 1.24, 0.055));
-    const tubeL = new THREE.Mesh(tubeGeo, matCyanGlow);
-    tubeL.position.set(-0.68, 0, -0.08);
-    const tubeR = new THREE.Mesh(tubeGeo, matGoldGlow);
-    tubeR.position.set(0.68, 0, -0.08);
+    const playPrism = new THREE.Mesh(playGeo, matPolishedCyan);
+    playPrism.position.set(0.02, 0.02, 0.26);
 
-    s2Object.add(reelFrame, reelEdges, reelScreen, playMesh, tubeL, tubeR);
-    s2Wrap.add(s2Object);
+    const lightBarGeo = track(new THREE.CylinderGeometry(0.035, 0.035, 1.24, 12));
+    const barL = new THREE.Mesh(lightBarGeo, matPolishedCyan);
+    barL.position.set(-0.62, 0, -0.05);
+    const barR = new THREE.Mesh(lightBarGeo, matChampagneGold);
+    barR.position.set(0.62, 0, -0.05);
+    obj2.add(reelBody, reelFace, playPrism, barL, barR);
 
-    // --- SHAPE 4: 24/7 AI Sales Core Orb + Gyro Signal Rings + WhatsApp Beacon ---
-    const s3Wrap = new THREE.Group();
-    s3Wrap.position.copy(stationAnchors[3]);
-    const s3Object = new THREE.Group();
-    s3Object.position.y = 0.74;
-    const aiOrbGeo = track(new THREE.IcosahedronGeometry(0.62, 1));
-    const aiOrbMat = track(
-      new THREE.MeshBasicMaterial({
-        color: cyan.clone(),
-        wireframe: true,
-        transparent: true,
-        opacity: 0.85,
-        blending: THREE.AdditiveBlending,
-      })
+    // --- SHAPE 4: Polished AI Core Sphere + Gyroscopic Chrome/Emerald Signal Rings ---
+    const obj3 = new THREE.Group();
+    obj3.position.y = 1.02;
+    const aiCoreSphere = new THREE.Mesh(
+      track(new THREE.IcosahedronGeometry(0.48, 2)),
+      matSapphireGlass
     );
-    const aiOrbInner = new THREE.Mesh(
-      track(new THREE.SphereGeometry(0.42, 24, 24)),
-      sculptureMat
+    const aiRingA = new THREE.Mesh(
+      track(new THREE.TorusGeometry(0.76, 0.035, 14, 48)),
+      matPolishedCyan
     );
-    const aiOrbCage = new THREE.Mesh(aiOrbGeo, aiOrbMat);
-    const aiGyro1 = new THREE.Mesh(
-      track(new THREE.TorusGeometry(0.95, 0.018, 10, 48)),
-      matCyanGlow
+    aiRingA.rotation.x = Math.PI * 0.4;
+    const aiRingB = new THREE.Mesh(
+      track(new THREE.TorusGeometry(0.96, 0.028, 14, 48)),
+      matEmeraldCore
     );
-    const aiGyro2 = new THREE.Mesh(
-      track(new THREE.TorusGeometry(1.12, 0.015, 10, 48)),
-      matEmeraldGlow
+    aiRingB.rotation.y = Math.PI * 0.35;
+    const aiBeacon = new THREE.Mesh(
+      track(new THREE.SphereGeometry(0.14, 16, 16)),
+      matEmeraldCore
     );
-    aiGyro1.rotation.x = Math.PI * 0.42;
-    aiGyro2.rotation.y = Math.PI * 0.35;
-    s3Object.add(aiOrbInner, aiOrbCage, aiGyro1, aiGyro2);
-    s3Wrap.add(s3Object);
+    aiBeacon.position.set(0, 1.05, 0);
+    obj3.add(aiCoreSphere, aiRingA, aiRingB, aiBeacon);
 
-    // Add glowing base pads to all 4 stations
-    const wraps = [s0Wrap, s1Wrap, s2Wrap, s3Wrap];
-    const objs = [s0Object, s1Object, s2Object, s3Object];
-    wraps.forEach((w, idx) => {
-      const padDisk = new THREE.Mesh(padDiskGeo, matObsidianBody);
-      padDisk.position.y = -1.06;
-      const padRingMat = track(
-        new THREE.MeshBasicMaterial({
-          color: idx === 3 ? emerald.clone() : cyan.clone(),
-          transparent: true,
-          opacity: 0.35,
-          blending: THREE.AdditiveBlending,
+    const sculptedObjs = [obj0, obj1, obj2, obj3];
+    stationCoords.forEach((pt, idx) => {
+      const wrap = new THREE.Group();
+      wrap.position.copy(pt);
+      const pad = new THREE.Mesh(padCylinderGeo, matTitanium);
+      const haloMat = track(
+        new THREE.MeshStandardMaterial({
+          color: idx === 3 ? 0x22c55e : 0x00f0ff,
+          emissive: idx === 3 ? 0x16a34a : 0x00d4ff,
+          emissiveIntensity: 0.45,
+          metalness: 0.4,
+          roughness: 0.2,
         })
       );
-      const padRing = new THREE.Mesh(padRingGeo, padRingMat);
-      padRing.rotation.x = Math.PI * 0.5;
-      padRing.position.y = -0.98;
-      w.add(padDisk, padRing);
-      salesGroup.add(w);
-      salesStations.push({
-        wrap: w,
-        obj: objs[idx],
-        baseObjY: objs[idx].position.y,
-        ringMat: padRingMat,
-        anchor: stationAnchors[idx],
+      const halo = new THREE.Mesh(padHaloGeo, haloMat);
+      halo.rotation.x = Math.PI * 0.5;
+      halo.position.y = 0.09;
+      wrap.add(pad, halo, sculptedObjs[idx]);
+      world1.add(wrap);
+      salesNodes.push({
+        wrap,
+        obj: sculptedObjs[idx],
+        baseY: sculptedObjs[idx].position.y,
+        haloMat,
       });
     });
 
-    // Curved 3D Energy Conduit Curve linking all 4 sculpted stations
-    const conduitPoints = [
-      new THREE.Vector3(-4.05, -0.82, 0.85),
-      new THREE.Vector3(-2.7, -0.68, -0.1),
-      new THREE.Vector3(-1.35, -0.82, -0.65),
-      new THREE.Vector3(0.0, -0.68, -0.85),
-      new THREE.Vector3(1.35, -0.82, -0.65),
-      new THREE.Vector3(2.7, -0.68, -0.1),
-      new THREE.Vector3(4.05, -0.82, 0.85),
+    // Smooth Glowing Conduit Tube & Travelling 3D Light Sphere connecting 1 -> 2 -> 3 -> 4
+    const tubePts = [
+      new THREE.Vector3(-2.85, -0.82, 0.95),
+      new THREE.Vector3(-1.95, -0.68, -0.25),
+      new THREE.Vector3(-0.98, -0.82, -1.35),
+      new THREE.Vector3(0.24, -0.66, -1.55),
+      new THREE.Vector3(1.45, -0.82, -1.15),
+      new THREE.Vector3(2.25, -0.68, 0.0),
+      new THREE.Vector3(2.85, -0.82, 1.15),
     ];
-    const conduitCurve = new THREE.CatmullRomCurve3(conduitPoints);
-    const conduitTube = new THREE.Mesh(
-      track(new THREE.TubeGeometry(conduitCurve, 72, 0.045, 8, false)),
-      matCyanSoft
+    const salesCurve = new THREE.CatmullRomCurve3(tubePts);
+    const salesTube = new THREE.Mesh(
+      track(new THREE.TubeGeometry(salesCurve, 80, 0.055, 10, false)),
+      matPolishedCyan
     );
-    salesGroup.add(conduitTube);
+    world1.add(salesTube);
 
-    // Travelling Glowing 3D Energy Packet Orb running along the tube!
-    const energyOrb = new THREE.Mesh(
-      track(new THREE.SphereGeometry(0.22, 16, 16)),
-      matCyanGlow
+    const pulseSphere = new THREE.Mesh(
+      track(new THREE.SphereGeometry(0.2, 20, 20)),
+      track(
+        new THREE.MeshBasicMaterial({
+          color: 0xffffff,
+        })
+      )
     );
-    const energyHalo = new THREE.Mesh(
-      track(new THREE.SphereGeometry(0.42, 16, 16)),
-      matCyanSoft
+    const pulseOuter = new THREE.Mesh(
+      track(new THREE.SphereGeometry(0.38, 20, 20)),
+      track(
+        new THREE.MeshBasicMaterial({
+          color: 0x00f0ff,
+          transparent: true,
+          opacity: 0.45,
+          blending: THREE.AdditiveBlending,
+        })
+      )
     );
-    const energyPacket = new THREE.Group();
-    energyPacket.add(energyOrb, energyHalo);
-    salesGroup.add(energyPacket);
+    const energyOrb = new THREE.Group();
+    energyOrb.add(pulseSphere, pulseOuter);
+    world1.add(energyOrb);
 
     // =========================================================================
-    // WORLD 3 (z = -52): 4 MONUMENTAL INTERACTIVE 3D STUDIO PORTAL DOORS
+    // WORLD 2: 4 MONUMENTAL SOLID 3D ARCHITECTURAL DOORS (CLICKABLE VIA RAYCAST)
     // =========================================================================
-    const portalsGroup = new THREE.Group();
-    portalsGroup.position.set(0, -0.25, -52.5);
-    scene.add(portalsGroup);
+    const world2 = new THREE.Group();
+    world2.visible = false;
+    scene.add(world2);
 
-    const doorConfigs = [
-      { id: 'websites', x: -4.95, z: 1.35, rotY: 0.24, color: cyan },
-      { id: 'qr', x: -1.65, z: -0.2, rotY: 0.08, color: amber },
-      { id: 'motion', x: 1.65, z: -0.2, rotY: -0.08, color: gold },
-      { id: 'podcast', x: 4.95, z: 1.35, rotY: -0.24, color: emerald },
+    // Sleek glossy obsidian gallery floor slab under the 4 doors
+    const galleryFloor = new THREE.Mesh(
+      track(new THREE.BoxGeometry(15.5, 0.24, 5.2)),
+      matDarkMarble
+    );
+    galleryFloor.position.set(0, -1.96, 0.2);
+    world2.add(galleryFloor);
+
+    const doorSpecs = [
+      { id: 'websites', x: -4.15, z: 0.85, rotY: 0.24, hex: 0x00f0ff },
+      { id: 'qr', x: -1.4, z: -0.3, rotY: 0.08, hex: 0xdfa15e },
+      { id: 'motion', x: 1.4, z: -0.3, rotY: -0.08, hex: 0xe8cfa0 },
+      { id: 'podcast', x: 4.15, z: 0.85, rotY: -0.24, hex: 0x34d399 },
     ];
 
-    const doorMeshes = [];
-    const pillarGeo = track(new THREE.BoxGeometry(0.18, 4.1, 0.24));
-    const lintelGeo = track(new THREE.BoxGeometry(2.55, 0.2, 0.26));
-    const thresholdGeo = track(new THREE.BoxGeometry(2.65, 0.14, 0.65));
-    const portalGlassGeo = track(new THREE.PlaneGeometry(2.18, 3.88));
+    const doorObjects = [];
+    const raycastTargets = [];
 
-    doorConfigs.forEach((cfg, idx) => {
+    const sidePillarGeo = track(new THREE.BoxGeometry(0.24, 3.65, 0.34));
+    const topLintelGeo = track(new THREE.BoxGeometry(2.28, 0.24, 0.38));
+    const doorStepGeo = track(new THREE.BoxGeometry(2.38, 0.16, 0.72));
+    const innerPortalGeo = track(new THREE.PlaneGeometry(1.78, 3.36));
+
+    doorSpecs.forEach((d, idx) => {
       const dGroup = new THREE.Group();
-      dGroup.position.set(cfg.x, 0.35, cfg.z);
-      dGroup.rotation.y = cfg.rotY;
+      dGroup.position.set(d.x, 0.0, d.z);
+      dGroup.rotation.y = d.rotY;
 
-      const glowMat = track(
-        new THREE.MeshBasicMaterial({
-          color: cfg.color,
-          transparent: true,
-          opacity: 0.65,
-          blending: THREE.AdditiveBlending,
+      const accentMat = track(
+        new THREE.MeshStandardMaterial({
+          color: d.hex,
+          emissive: d.hex,
+          emissiveIntensity: 0.75,
+          metalness: 0.35,
+          roughness: 0.18,
         })
       );
-      const portalSheenMat = track(
+      const portalSurfaceMat = track(
         new THREE.MeshBasicMaterial({
-          color: cfg.color,
+          color: d.hex,
           transparent: true,
-          opacity: 0.12,
+          opacity: 0.15,
           side: THREE.DoubleSide,
-          blending: THREE.AdditiveBlending,
-        })
-      );
-      const lineMat = track(
-        new THREE.LineBasicMaterial({
-          color: cfg.color,
-          transparent: true,
-          opacity: 0.88,
-          blending: THREE.AdditiveBlending,
         })
       );
 
-      // Doorway Left Pillar, Right Pillar, Top Lintel, Floor Threshold
-      const leftP = new THREE.Mesh(pillarGeo, matObsidianBody);
-      leftP.position.set(-1.18, 0, 0);
-      const rightP = new THREE.Mesh(pillarGeo, matObsidianBody);
-      rightP.position.set(1.18, 0, 0);
-      const topL = new THREE.Mesh(lintelGeo, matObsidianBody);
-      topL.position.set(0, 2.08, 0);
-      const bottomT = new THREE.Mesh(thresholdGeo, matObsidianBody);
-      bottomT.position.set(0, -2.05, 0.12);
+      // Solid Titanium Architectural Frame
+      const pL = new THREE.Mesh(sidePillarGeo, matTitanium);
+      pL.position.set(-1.02, 0, 0);
+      const pR = new THREE.Mesh(sidePillarGeo, matTitanium);
+      pR.position.set(1.02, 0, 0);
+      const topBar = new THREE.Mesh(topLintelGeo, matTitanium);
+      topBar.position.set(0, 1.88, 0);
+      const step = new THREE.Mesh(doorStepGeo, matTitanium);
+      step.position.set(0, -1.8, 0.12);
 
-      // Glowing Neon Inner Frame Outline
-      const innerRimGeo = track(new THREE.BoxGeometry(2.26, 3.96, 0.08));
-      const innerRim = new THREE.LineSegments(
-        track(new THREE.EdgesGeometry(innerRimGeo)),
-        lineMat
-      );
-      const innerSheen = new THREE.Mesh(portalGlassGeo, portalSheenMat);
-      innerSheen.position.z = -0.06;
+      // Luminous Inner Light Strip Frame
+      const stripVGeo = track(new THREE.BoxGeometry(0.045, 3.4, 0.045));
+      const stripHGeo = track(new THREE.BoxGeometry(1.86, 0.045, 0.045));
+      const sL = new THREE.Mesh(stripVGeo, accentMat);
+      sL.position.set(-0.9, 0, 0.16);
+      const sR = new THREE.Mesh(stripVGeo, accentMat);
+      sR.position.set(0.9, 0, 0.16);
+      const sT = new THREE.Mesh(stripHGeo, accentMat);
+      sT.position.set(0, 1.72, 0.16);
 
-      // Unique Floating 3D Hologram Emblem Inside Each Door
+      // Clickable inner glowing portal pane
+      const portalPane = new THREE.Mesh(innerPortalGeo, portalSurfaceMat);
+      portalPane.position.z = -0.02;
+      portalPane.userData = { doorId: d.id };
+      raycastTargets.push(portalPane);
+
+      // Sculpted Solid 3D Emblem Inside Each Doorway
       const emblem = new THREE.Group();
-      emblem.position.set(0, 0.15, 0.25);
+      emblem.position.set(0, 0.1, 0.35);
 
       if (idx === 0) {
-        // Door 1: Websites -> Layered Floating 3D Browser Windows
-        const paneGeo = track(new THREE.BoxGeometry(1.15, 0.78, 0.04));
-        const pane1 = new THREE.LineSegments(track(new THREE.EdgesGeometry(paneGeo)), lineMat);
-        const pane2 = new THREE.LineSegments(track(new THREE.EdgesGeometry(paneGeo)), lineMat);
-        pane2.position.set(0.18, -0.18, 0.22);
-        pane2.scale.setScalar(0.75);
-        emblem.add(pane1, pane2);
+        // Door 1: Websites -> Layered Glossy 3D Browser Panels
+        const b1 = new THREE.Mesh(track(new THREE.BoxGeometry(1.05, 0.72, 0.06)), matTitanium);
+        const b1Face = new THREE.Mesh(track(new THREE.PlaneGeometry(0.96, 0.62)), matLaptopScreen);
+        b1Face.position.z = 0.036;
+        const bFrame = new THREE.Mesh(track(new THREE.BoxGeometry(1.09, 0.76, 0.03)), accentMat);
+        bFrame.position.z = -0.02;
+        emblem.add(b1, b1Face, bFrame);
       } else if (idx === 1) {
-        // Door 2: QR Menus -> Floating 3D QR Cube Matrix
-        const qBox = track(new THREE.BoxGeometry(0.24, 0.24, 0.24));
-        const coords = [
-          [-0.36, 0.36], [0, 0.36], [0.36, 0.36],
-          [-0.36, 0], [0.36, 0],
-          [-0.36, -0.36], [0, -0.36], [0.36, -0.36],
+        // Door 2: QR Menus -> 3D Sculpted QR Matrix Standee Blocks
+        const qGeo = track(new THREE.BoxGeometry(0.22, 0.22, 0.22));
+        const qCoords = [
+          [-0.32, 0.32], [0, 0.32], [0.32, 0.32],
+          [-0.32, 0], [0.32, 0],
+          [-0.32, -0.32], [0, -0.32], [0.32, -0.32],
         ];
-        coords.forEach(([qx, qy]) => {
-          const cube = new THREE.Mesh(qBox, glowMat);
-          cube.position.set(qx, qy, 0);
-          emblem.add(cube);
+        qCoords.forEach(([qx, qy]) => {
+          const m = new THREE.Mesh(qGeo, accentMat);
+          m.position.set(qx, qy, 0);
+          emblem.add(m);
         });
       } else if (idx === 2) {
-        // Door 3: Motion Commercials -> Rotating Kinetic Play Prism + Ring
-        const pPrism = new THREE.Mesh(playGeo, glowMat);
-        pPrism.scale.setScalar(1.55);
-        const pRing = new THREE.Mesh(
-          track(new THREE.TorusGeometry(0.72, 0.022, 10, 48)),
-          glowMat
+        // Door 3: Motion Commercials -> 3D Glossy Play Prism inside Ring
+        const pM = new THREE.Mesh(playGeo, accentMat);
+        pM.scale.setScalar(1.35);
+        const pR = new THREE.Mesh(
+          track(new THREE.TorusGeometry(0.64, 0.04, 12, 48)),
+          matChampagneGold
         );
-        emblem.add(pPrism, pRing);
+        emblem.add(pM, pR);
       } else {
-        // Door 4: Video & Podcast -> Oscillating 3D Audio/Video Waveform Bars
-        const barGeo = track(new THREE.BoxGeometry(0.13, 0.9, 0.13));
-        const heights = [0.45, 0.95, 1.35, 0.85, 0.5];
-        heights.forEach((h, bi) => {
-          const b = new THREE.Mesh(barGeo, glowMat);
-          b.scale.y = h;
-          b.position.set((bi - 2) * 0.26, 0, 0);
-          emblem.add(b);
+        // Door 4: Video & Podcast -> 3D Studio Mic Capsule + Soundwave Bars
+        const micBody = new THREE.Mesh(
+          track(new THREE.CapsuleGeometry(0.22, 0.42, 8, 16)),
+          matTitanium
+        );
+        const micBand = new THREE.Mesh(
+          track(new THREE.TorusGeometry(0.25, 0.03, 10, 32)),
+          accentMat
+        );
+        micBand.rotation.x = Math.PI * 0.5;
+        const waveGeo = track(new THREE.BoxGeometry(0.08, 0.58, 0.08));
+        [-0.48, 0.48].forEach((wx) => {
+          const w = new THREE.Mesh(waveGeo, accentMat);
+          w.position.set(wx, 0, 0);
+          emblem.add(w);
         });
+        emblem.add(micBody, micBand);
       }
 
-      dGroup.add(leftP, rightP, topL, bottomT, innerRim, innerSheen, emblem);
-      portalsGroup.add(dGroup);
+      dGroup.add(pL, pR, topBar, step, sL, sR, sT, portalPane, emblem);
+      world2.add(dGroup);
 
-      doorMeshes.push({
-        id: cfg.id,
+      doorObjects.push({
+        id: d.id,
         group: dGroup,
         emblem,
-        glowMat,
-        sheenMat: portalSheenMat,
-        baseZ: cfg.z,
-        x: cfg.x,
+        accentMat,
+        portalSurfaceMat,
+        baseZ: d.z,
+        x: d.x,
       });
     });
 
     // =========================================================================
-    // WORLD 4 (z = -78): FINALE CHAMBER — FLOATING SPOTLIGHT HALOS BEHIND IPHONE
+    // WORLD 3: FINALE CHAMBER — WARM LUXURY HALO SPOTLIGHT BEHIND 3D IPHONE
     // =========================================================================
-    const finaleGroup = new THREE.Group();
-    finaleGroup.position.set(0, 0.3, -78.5);
-    scene.add(finaleGroup);
+    const world3 = new THREE.Group();
+    world3.visible = false;
+    scene.add(world3);
 
-    const fOuter = new THREE.Mesh(
-      track(new THREE.TorusGeometry(4.6, 0.03, 12, ringSegs)),
-      matCyanSoft
+    const finHalo1 = new THREE.Mesh(
+      track(new THREE.TorusGeometry(3.6, 0.028, 14, ringSegs)),
+      matChampagneGold
     );
-    const fMid = new THREE.Mesh(
-      track(new THREE.TorusGeometry(3.85, 0.018, 10, ringSegs)),
-      matGoldSoft
+    const finHalo2 = new THREE.Mesh(
+      track(new THREE.TorusGeometry(4.3, 0.02, 12, ringSegs)),
+      matEmeraldCore
     );
-    const fArc = new THREE.Mesh(
-      track(new THREE.TorusGeometry(3.2, 0.015, 10, ringSegs, Math.PI * 1.45)),
-      matWhiteGlow
-    );
-    finaleGroup.add(fOuter, fMid, fArc);
+    finHalo2.rotation.y = 0.25;
+    world3.add(finHalo1, finHalo2);
 
-    // =========================================================================
-    // CONTINUOUS ARCHITECTURAL WAVE FLOOR & FULL-CORRIDOR BOKEH STARFIELD
-    // =========================================================================
-    const floorGeo = track(
-      new THREE.PlaneGeometry(54, 118, isMobile ? 24 : 44, isMobile ? 48 : 88)
-    );
-    const floorUniforms = {
-      uTime: { value: 0 },
-      uScroll: { value: 0 },
-      uAccent: { value: cyan.clone() },
-    };
-    const floorMat = track(
-      new THREE.ShaderMaterial({
-        vertexShader: FLOOR_VERTEX_SHADER,
-        fragmentShader: FLOOR_FRAGMENT_SHADER,
-        uniforms: floorUniforms,
-        transparent: true,
-        depthWrite: false,
-        side: THREE.DoubleSide,
-      })
-    );
-    const floorMesh = new THREE.Mesh(floorGeo, floorMat);
-    floorMesh.rotation.x = -Math.PI * 0.5;
-    floorMesh.position.set(0, -3.65, -40);
-    scene.add(floorMesh);
-
+    // Subtle floating ambient dust motes shared smoothly across worlds
     const bokehTex = track(createBokehTexture());
-    const pCount = isMobile ? 550 : 1300;
-    const pPos = new Float32Array(pCount * 3);
-    const pCol = new Float32Array(pCount * 3);
-    const pearl = new THREE.Color('#eef2ff');
-
-    for (let i = 0; i < pCount; i++) {
-      pPos[i * 3] = (Math.random() - 0.5) * 32;
-      pPos[i * 3 + 1] = (Math.random() - 0.4) * 16;
-      pPos[i * 3 + 2] = 14 - Math.random() * 108;
-
-      const c = i % 5 === 0 ? cyan : i % 3 === 0 ? gold : pearl;
-      pCol[i * 3] = c.r;
-      pCol[i * 3 + 1] = c.g;
-      pCol[i * 3 + 2] = c.b;
+    const dustCount = isMobile ? 160 : 340;
+    const dustPos = new Float32Array(dustCount * 3);
+    for (let i = 0; i < dustCount; i++) {
+      dustPos[i * 3] = (Math.random() - 0.5) * 18;
+      dustPos[i * 3 + 1] = (Math.random() - 0.5) * 11;
+      dustPos[i * 3 + 2] = (Math.random() - 0.5) * 12 - 2;
     }
-
     const dustGeo = track(new THREE.BufferGeometry());
-    dustGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
-    dustGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
+    dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
     const dustMat = track(
       new THREE.PointsMaterial({
-        size: isMobile ? 0.14 : 0.17,
+        size: 0.13,
         map: bokehTex,
-        vertexColors: true,
+        color: 0xdceeff,
         transparent: true,
-        opacity: 0.68,
+        opacity: 0.42,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
       })
@@ -780,29 +726,11 @@ export default function Scene3D({ accentHex = '#00F0FF', scrollRef, active = tru
     scene.add(dustField);
 
     // =========================================================================
-    // 4-CHAPTER CINEMATIC SPLINE CAMERA RAIL + INTERACTIVE FOCUS TARGETS
+    // INTERACTIVE EVENTS, RAYCASTER & SMOOTH PER-WORLD CAMERA + TRANSITIONS
     // =========================================================================
-    const zPad = isMobile ? 2.6 : 0;
-    const cameraPath = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0.0, 0.45, 9.4 + zPad),        // Chapter 1: Hero Chamber
-      new THREE.Vector3(0.0, 4.15, -13.2 + zPad),      // Chapter 2: Elevated Sales Stage
-      new THREE.Vector3(0.0, 0.55, -39.4 + zPad),      // Chapter 3: Facing 4 3D Portal Doors
-      new THREE.Vector3(0.0, 0.85, -66.8 + zPad),      // Chapter 4: Floating iPhone Finale
-    ]);
+    const worlds = [world0, world1, world2, world3];
+    const worldScales = [1, 0.001, 0.001, 0.001];
 
-    const lookAtPath = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0.0, 0.15, -0.8),              // Chapter 1 Look
-      new THREE.Vector3(0.0, -0.45, -25.0),            // Chapter 2 Look (Centered on 4 shapes)
-      new THREE.Vector3(0.0, 0.25, -52.5),             // Chapter 3 Look (Centered on 4 Doors)
-      new THREE.Vector3(0.0, 0.2, -78.5),              // Chapter 4 Look (Finale Halo)
-    ]);
-
-    const camPosVec = new THREE.Vector3();
-    const lookAtVec = new THREE.Vector3();
-    const smoothLookAt = new THREE.Vector3(0, 0.15, -0.8);
-    const orbPointVec = new THREE.Vector3();
-
-    // Interactive state driven by UI events
     const state = {
       salesStep: 0,
       salesCompleted: false,
@@ -810,24 +738,56 @@ export default function Scene3D({ accentHex = '#00F0FF', scrollRef, active = tru
       targetOrbT: 0,
       hoveredDoor: null,
       openedDoor: null,
-      shock: 0,
     };
 
     const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
-    let smoothSp = 0;
+    const raycaster = new THREE.Raycaster();
+    const pointerNdc = new THREE.Vector2();
 
     const onMouseMove = (e) => {
       mouse.tx = (e.clientX / window.innerWidth - 0.5) * 2;
       mouse.ty = -(e.clientY / window.innerHeight - 0.5) * 2;
+
+      if (activeSceneRef.current === 2 && !state.openedDoor) {
+        pointerNdc.set(
+          (e.clientX / window.innerWidth) * 2 - 1,
+          -(e.clientY / window.innerHeight) * 2 + 1
+        );
+        raycaster.setFromCamera(pointerNdc, camera);
+        const hits = raycaster.intersectObjects(raycastTargets, false);
+        const hitDoor = hits[0]?.object?.userData?.doorId ?? null;
+        if (hitDoor !== state.hoveredDoor) {
+          state.hoveredDoor = hitDoor;
+          window.dispatchEvent(
+            new CustomEvent('amir:door-hover-3d', { detail: { id: hitDoor } })
+          );
+        }
+      }
+    };
+
+    const onPointerClick = (e) => {
+      if (activeSceneRef.current !== 2 || state.openedDoor) return;
+      if (e.target.closest('button, a, .portal-modal-sheet, .sales-chat')) return;
+      pointerNdc.set(
+        (e.clientX / window.innerWidth) * 2 - 1,
+        -(e.clientY / window.innerHeight) * 2 + 1
+      );
+      raycaster.setFromCamera(pointerNdc, camera);
+      const hits = raycaster.intersectObjects(raycastTargets, false);
+      const hitDoor = hits[0]?.object?.userData?.doorId ?? null;
+      if (hitDoor) {
+        window.dispatchEvent(
+          new CustomEvent('amir:door-select-3d', { detail: { id: hitDoor } })
+        );
+      }
     };
 
     const onSalesStage = (e) => {
-      const detail = e.detail || {};
-      const step = Math.max(0, Math.min(3, detail.step ?? 0));
+      const d = e.detail || {};
+      const step = Math.max(0, Math.min(3, d.step ?? 0));
       state.salesStep = step;
-      state.salesCompleted = Boolean(detail.completed);
+      state.salesCompleted = Boolean(d.completed);
       state.targetOrbT = step / 3;
-      state.shock = 1.0;
     };
 
     const onDoorHover = (e) => {
@@ -836,7 +796,6 @@ export default function Scene3D({ accentHex = '#00F0FF', scrollRef, active = tru
 
     const onDoorOpen = (e) => {
       state.openedDoor = e.detail?.id ?? null;
-      if (state.openedDoor) state.shock = 0.85;
     };
 
     const onResize = () => {
@@ -846,144 +805,161 @@ export default function Scene3D({ accentHex = '#00F0FF', scrollRef, active = tru
     };
 
     window.addEventListener('mousemove', onMouseMove, { passive: true });
+    window.addEventListener('click', onPointerClick);
     window.addEventListener('amir:sales-stage', onSalesStage);
     window.addEventListener('amir:door-hover', onDoorHover);
     window.addEventListener('amir:door-open', onDoorOpen);
     window.addEventListener('resize', onResize);
 
-    if (reducedMotion) {
-      renderer.render(scene, camera);
-    }
+    // Camera target vectors per chapter
+    const targetCamPos = new THREE.Vector3(0, 0.2, 10);
+    const targetLookAt = new THREE.Vector3(0, 0, 0);
+    const currentLookAt = new THREE.Vector3(0, 0, 0);
+    const orbVec = new THREE.Vector3();
+    const targetRimColor = new THREE.Color('#00f0ff');
 
     const clock = new THREE.Clock();
     let raf = 0;
 
     const animate = () => {
       raf = requestAnimationFrame(animate);
-      if (!activeRef.current || document.hidden) {
+      if (document.hidden) {
         clock.getDelta();
         return;
       }
 
-      const dt = Math.min(0.05, clock.getDelta());
+      clock.getDelta();
       const t = clock.getElapsedTime();
+      const idx = activeSceneRef.current;
+      const isAr = langRef.current === 'ar';
+      const narrow = window.innerWidth < 1040;
 
-      mouse.x += (mouse.tx - mouse.x) * 0.05;
-      mouse.y += (mouse.ty - mouse.y) * 0.05;
-      state.shock = Math.max(0, state.shock - dt * 1.4);
+      mouse.x += (mouse.tx - mouse.x) * 0.055;
+      mouse.y += (mouse.ty - mouse.y) * 0.055;
 
-      const targetSp = Math.max(0, Math.min(1, scrollRef?.current ?? 0));
-      smoothSp += (targetSp - smoothSp) * 0.075;
-
-      sculptureUniforms.uTime.value = t;
-      sculptureUniforms.uShock.value = state.shock;
-      sculptureUniforms.uMouse.value.set(mouse.x, mouse.y);
-      floorUniforms.uTime.value = t;
-      floorUniforms.uScroll.value = smoothSp;
-
-      // World 1 Animation
-      heroKnot.rotation.y = t * 0.22 + mouse.x * 0.35;
-      heroKnot.rotation.x = t * 0.14 + mouse.y * 0.25;
-      heroRing1.rotation.z = t * 0.2;
-      heroRing2.rotation.z = -t * 0.14;
-      heroRing3.rotation.z = t * 0.3;
-
-      // World 2 Animation (4 Sculpted Shapes + Travelling 3D Energy Packet)
-      pedHalo1.rotation.z = t * 0.16;
-      pedHalo2.rotation.z = -t * 0.1;
-
-      state.orbT += (state.targetOrbT - state.orbT) * 0.09;
-      conduitCurve.getPointAt(Math.max(0, Math.min(1, state.orbT)), orbPointVec);
-      energyPacket.position.copy(orbPointVec);
-      const pulseScale = 1 + Math.sin(t * 7.5) * 0.18 + state.shock * 0.35;
-      energyPacket.scale.setScalar(pulseScale);
-
-      // Individual sculpted shape motions
-      diamondMesh.rotation.y = t * 0.7;
-      diamondEdges.rotation.y = t * 0.7;
-      diamondHalo.rotation.z = t * 0.6;
-      s1Object.rotation.y = Math.sin(t * 0.75) * 0.22;
-      playMesh.rotation.y = Math.sin(t * 1.4) * 0.32;
-      playMesh.position.z = 0.24 + Math.sin(t * 2.4) * 0.05;
-      aiOrbCage.rotation.y = t * 0.55;
-      aiOrbCage.rotation.x = t * 0.32;
-      aiGyro1.rotation.z = t * 0.9;
-      aiGyro2.rotation.z = -t * 0.75;
-      aiOrbMat.color.lerp(state.salesCompleted ? emerald : cyan, 0.08);
-
-      salesStations.forEach((st, idx) => {
-        const isCurrent = idx === state.salesStep;
-        const isLit = idx <= state.salesStep;
-        const targetY = st.baseObjY + (isCurrent ? 0.52 : 0) + Math.sin(t * 1.6 + idx) * 0.09;
-        const targetScale = isCurrent ? 1.15 : 0.96;
-        st.obj.position.y += (targetY - st.obj.position.y) * 0.09;
-        const curS = st.obj.scale.x;
-        st.obj.scale.setScalar(curS + (targetScale - curS) * 0.09);
-        st.ringMat.opacity += ((isCurrent ? 0.95 : isLit ? 0.58 : 0.22) - st.ringMat.opacity) * 0.1;
-      });
-
-      // World 3 Animation (4 Interactive 3D Doors)
-      let doorCameraBiasX = 0;
-      let doorZoomZ = 0;
-      doorMeshes.forEach((dm, idx) => {
-        const isHover = state.hoveredDoor === dm.id;
-        const isOpen = state.openedDoor === dm.id;
-        const targetZ = dm.baseZ + (isOpen ? 1.8 : isHover ? 0.75 : 0);
-        dm.group.position.z += (targetZ - dm.group.position.z) * 0.1;
-        dm.emblem.rotation.y = t * (isHover || isOpen ? 1.4 : 0.45) + idx;
-        dm.emblem.position.y = 0.15 + Math.sin(t * 1.9 + idx) * 0.12;
-        dm.sheenMat.opacity += ((isHover || isOpen ? 0.32 : 0.1) - dm.sheenMat.opacity) * 0.1;
-        dm.glowMat.opacity += ((isHover || isOpen ? 1.0 : 0.62) - dm.glowMat.opacity) * 0.1;
-        if (isOpen) {
-          doorCameraBiasX = dm.x * 0.55;
-          doorZoomZ = -4.2;
-        } else if (isHover) {
-          doorCameraBiasX = dm.x * 0.24;
-          doorZoomZ = -1.2;
+      // Smoothly transition ONLY the active isolated 3D world in, and dissolve all others out!
+      for (let i = 0; i < worlds.length; i++) {
+        const goal = i === idx ? 1 : 0;
+        worldScales[i] += (goal - worldScales[i]) * 0.11;
+        const s = worldScales[i];
+        if (s < 0.015) {
+          worlds[i].visible = false;
+        } else {
+          worlds[i].visible = true;
+          const eased = 0.84 + s * 0.16;
+          worlds[i].scale.setScalar(eased);
+          worlds[i].position.y = (1 - s) * -1.4;
         }
-      });
-
-      // World 4 Animation (Finale Halos)
-      fOuter.rotation.z = t * 0.15;
-      fMid.rotation.z = -t * 0.22;
-      fArc.rotation.z = t * 0.36;
-
-      dustField.rotation.z = t * 0.006;
-
-      // Camera Spline Flight + Station Focus Bias
-      cameraPath.getPointAt(smoothSp, camPosVec);
-      lookAtPath.getPointAt(smoothSp, lookAtVec);
-
-      // Subtle camera focus lean in Chapter 2 (Sales Stage) & Chapter 3 (Doors)
-      let extraX = mouse.x * (isMobile ? 0.2 : 0.65);
-      let extraY = mouse.y * (isMobile ? 0.14 : 0.42);
-      let extraZ = 0;
-
-      if (smoothSp > 0.18 && smoothSp < 0.5) {
-        const activeAnchor = stationAnchors[state.salesStep];
-        extraX += activeAnchor.x * 0.22;
-      } else if (smoothSp >= 0.5 && smoothSp < 0.85) {
-        extraX += doorCameraBiasX;
-        extraZ += doorZoomZ;
       }
 
-      camera.position.x += (camPosVec.x + extraX - camera.position.x) * 0.075;
-      camera.position.y += (camPosVec.y + extraY - camera.position.y) * 0.075;
-      camera.position.z += (camPosVec.z + extraZ - camera.position.z) * 0.075;
+      // Smooth light mood transition
+      targetRimColor.set(SCENE_BACKDROPS[idx]?.accent || '#00f0ff');
+      rimLight.color.lerp(targetRimColor, 0.06);
+      accentSpot.color.lerp(targetRimColor, 0.06);
 
-      smoothLookAt.lerp(lookAtVec, 0.085);
-      camera.lookAt(smoothLookAt);
+      // Per-world choreography & camera framing
+      if (idx === 0) {
+        // World 0: Hero subtle ambient rings behind the Lanyard side
+        const xShift = narrow ? 0 : isAr ? -2.4 : 2.4;
+        world0.position.x += (xShift - world0.position.x) * 0.08;
+        heroHalo1.rotation.z = t * 0.18;
+        heroHalo2.rotation.z = -t * 0.12;
+        heroHalo3.rotation.z = t * 0.24;
+
+        targetCamPos.set(mouse.x * 0.45, 0.25 + mouse.y * 0.3, narrow ? 11.2 : 9.4);
+        targetLookAt.set(0, 0.1, 0);
+      } else if (idx === 1) {
+        // World 1: 3D Sales Engine Diorama — positioned cleanly on Left (in AR) or Right (in EN)!
+        const stageShiftX = narrow ? 0 : isAr ? -2.45 : 2.45;
+        world1.position.x += (stageShiftX - world1.position.x) * 0.08;
+        world1.rotation.y = Math.sin(t * 0.28) * 0.08 + mouse.x * 0.08;
+
+        baseRimRing.rotation.z = t * 0.14;
+        baseGoldRing.rotation.z = -t * 0.09;
+
+        state.orbT += (state.targetOrbT - state.orbT) * 0.085;
+        salesCurve.getPointAt(Math.max(0, Math.min(1, state.orbT)), orbVec);
+        energyOrb.position.copy(orbVec);
+        energyOrb.scale.setScalar(1 + Math.sin(t * 7) * 0.15);
+
+        diamondBody.rotation.y = t * 0.75;
+        diamondCollar.rotation.z = t * 0.55;
+        obj1.rotation.y = Math.sin(t * 0.8) * 0.24;
+        playPrism.rotation.y = Math.sin(t * 1.4) * 0.34;
+        aiRingA.rotation.z = t * 0.9;
+        aiRingB.rotation.z = -t * 0.75;
+        aiBeacon.scale.setScalar(1 + Math.sin(t * 4) * 0.16);
+
+        salesNodes.forEach((n, ni) => {
+          const isCur = ni === state.salesStep;
+          const isLit = ni <= state.salesStep;
+          const goalY = n.baseY + (isCur ? 0.45 : 0) + Math.sin(t * 1.6 + ni) * 0.07;
+          const goalS = isCur ? 1.15 : 0.95;
+          n.obj.position.y += (goalY - n.obj.position.y) * 0.1;
+          n.obj.scale.setScalar(n.obj.scale.x + (goalS - n.obj.scale.x) * 0.1);
+          n.haloMat.emissiveIntensity += ((isCur ? 1.5 : isLit ? 0.75 : 0.2) - n.haloMat.emissiveIntensity) * 0.1;
+        });
+
+        targetCamPos.set(mouse.x * 0.5, narrow ? 4.8 : 4.2 + mouse.y * 0.35, narrow ? 12.8 : 11.4);
+        targetLookAt.set(0, -0.35, 0);
+      } else if (idx === 2) {
+        // World 2: 4 Monumental 3D Doors centered cleanly in upper-middle viewport
+        let biasX = 0;
+        let zoomZ = 0;
+        doorObjects.forEach((dm, di) => {
+          const isHov = state.hoveredDoor === dm.id;
+          const isOpen = state.openedDoor === dm.id;
+          const goalZ = dm.baseZ + (isOpen ? 1.4 : isHov ? 0.65 : 0);
+          dm.group.position.z += (goalZ - dm.group.position.z) * 0.11;
+          dm.emblem.rotation.y = t * (isHov || isOpen ? 1.5 : 0.5) + di;
+          dm.emblem.position.y = 0.1 + Math.sin(t * 1.8 + di) * 0.1;
+          dm.portalSurfaceMat.opacity += ((isHov || isOpen ? 0.34 : 0.13) - dm.portalSurfaceMat.opacity) * 0.1;
+          dm.accentMat.emissiveIntensity += ((isHov || isOpen ? 1.6 : 0.7) - dm.accentMat.emissiveIntensity) * 0.1;
+          if (isOpen) {
+            biasX = dm.x * 0.48;
+            zoomZ = -3.4;
+          } else if (isHov) {
+            biasX = dm.x * 0.2;
+            zoomZ = -0.9;
+          }
+        });
+
+        targetCamPos.set(
+          biasX + mouse.x * 0.45,
+          0.45 + mouse.y * 0.28,
+          (narrow ? 14.5 : 11.8) + zoomZ
+        );
+        targetLookAt.set(biasX * 0.4, -0.1, 0);
+      } else {
+        // World 3: Finale Halos positioned cleanly behind the 3D iPhone side
+        const phoneSideX = narrow ? 0 : isAr ? -2.6 : 2.6;
+        world3.position.x += (phoneSideX - world3.position.x) * 0.08;
+        finHalo1.rotation.z = t * 0.14;
+        finHalo2.rotation.z = -t * 0.2;
+
+        targetCamPos.set(mouse.x * 0.4, 0.2 + mouse.y * 0.25, narrow ? 11.4 : 9.6);
+        targetLookAt.set(0, 0, 0);
+      }
+
+      dustField.rotation.y = t * 0.02 + mouse.x * 0.04;
+
+      camera.position.lerp(targetCamPos, 0.08);
+      currentLookAt.lerp(targetLookAt, 0.085);
+      camera.lookAt(currentLookAt);
 
       renderer.render(scene, camera);
     };
 
-    if (!reducedMotion) {
+    if (reducedMotion) {
+      renderer.render(scene, camera);
+    } else {
       animate();
     }
 
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('click', onPointerClick);
       window.removeEventListener('amir:sales-stage', onSalesStage);
       window.removeEventListener('amir:door-hover', onDoorHover);
       window.removeEventListener('amir:door-open', onDoorOpen);
@@ -993,5 +969,23 @@ export default function Scene3D({ accentHex = '#00F0FF', scrollRef, active = tru
     };
   }, []);
 
-  return <canvas ref={canvasRef} className="scene-3d-canvas" aria-hidden="true" />;
+  const mood = SCENE_BACKDROPS[activeScene] || SCENE_BACKDROPS[0];
+
+  return (
+    <div
+      className="stage-backdrop-mount"
+      style={{
+        background: `radial-gradient(circle at 50% 35%, ${mood.top} 0%, ${mood.bottom} 100%)`,
+      }}
+      aria-hidden="true"
+    >
+      <div
+        className="stage-mood-glow"
+        style={{
+          background: `radial-gradient(640px circle at 50% 42%, ${mood.accent}24, transparent 68%)`,
+        }}
+      />
+      <canvas ref={canvasRef} className="scene-3d-canvas" />
+    </div>
+  );
 }
