@@ -247,7 +247,8 @@ body {
 .studio-hud {
   position: fixed;
   bottom: 22px;
-  right: 22px;
+  left: 22px;
+  right: auto;
   z-index: 200;
   display: flex;
   align-items: center;
@@ -261,8 +262,8 @@ body {
 }
 
 html[dir='rtl'] .studio-hud {
-  right: auto;
-  left: 22px;
+  left: auto;
+  right: 22px;
 }
 
 .hud-swatches {
@@ -647,11 +648,11 @@ section {
 
 .hero-title {
   font-family: var(--font-display);
-  font-size: clamp(3.6rem, 8.6vw, 7.6rem);
+  font-size: clamp(3.1rem, 6.8vw, 6.2rem);
   font-weight: 800;
-  line-height: 0.93;
+  line-height: 0.96;
   letter-spacing: -0.03em;
-  margin-bottom: 24px;
+  margin-bottom: 22px;
 }
 
 html[dir='rtl'] .hero-title {
@@ -1585,14 +1586,15 @@ footer {
 
   .studio-hud {
     bottom: 14px;
-    right: 14px;
+    left: 14px;
+    right: auto;
     padding: 8px 12px;
     gap: 9px;
   }
 
   html[dir='rtl'] .studio-hud {
-    right: auto;
-    left: 14px;
+    left: auto;
+    right: 14px;
   }
 }
 
@@ -1623,7 +1625,7 @@ footer {
 }
 
 /* Sales assistant */
-.sales-chat { position: fixed; z-index: 180; right: 22px; bottom: 76px; top: auto; transform: none; font-family: 'Cairo', 'Space Grotesk', sans-serif; }
+.sales-chat { position: fixed; z-index: 180; right: 22px; bottom: 22px; top: auto; transform: none; font-family: 'Cairo', 'Space Grotesk', sans-serif; }
 html[dir='rtl'] .sales-chat { right: auto; left: 22px; }
 .sales-chat.is-open { z-index: 260; top: auto; bottom: 24px; transform: none; display: flex; flex-direction: column; align-items: flex-end; }
 html[dir='rtl'] .sales-chat.is-open { right: auto; left: 28px; align-items: flex-start; }
@@ -1701,15 +1703,16 @@ html:has(.sales-chat.is-open), html:has(.sales-chat.is-open) body { overscroll-b
 .hero-split-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.08fr) minmax(320px, 0.96fr);
-  align-items: center;
+  align-items: start;
   gap: 36px;
 }
 
 .hero-studio-stage {
   display: grid;
   grid-template-columns: 220px minmax(0, 1fr);
-  align-items: center;
+  align-items: start;
   gap: 18px;
+  padding-top: 6px;
 }
 
 .hero-reel-dock {
@@ -1845,6 +1848,15 @@ html:has(.sales-chat.is-open), html:has(.sales-chat.is-open) body { overscroll-b
   transform: rotateY(180deg);
   justify-content: space-between;
   text-align: center;
+  pointer-events: none;
+}
+
+.lanyard-card-inner.is-flipped .lanyard-front {
+  pointer-events: none;
+}
+
+.lanyard-card-inner.is-flipped .lanyard-back {
+  pointer-events: auto;
 }
 
 .lanyard-glare {
