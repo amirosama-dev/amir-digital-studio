@@ -142,6 +142,8 @@ export default function BookOverlay({
               <p>{finaleData.greeting}</p>
             </div>
 
+            <span className="book-wa-pick-label">{finaleData.pickLabel}</span>
+
             <div className="book-wa-chips">
               {finaleData.services.map((srv, idx) => (
                 <button

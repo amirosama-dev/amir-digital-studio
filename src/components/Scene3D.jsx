@@ -323,7 +323,7 @@ export default function Scene3D({
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.04;
+    renderer.toneMappingExposure = 0.96;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
 
     const disposables = [];
@@ -351,16 +351,16 @@ export default function Scene3D({
       return track(t);
     };
 
-    // Architectural Studio + Orbital Lighting
-    const hemi = new THREE.HemisphereLight(0xfff4e4, 0x162236, 0.88);
-    const sunKey = new THREE.DirectionalLight(0xfff6e8, 1.65);
+    // Architectural Night-Luxury Studio + Space Lighting (calibrated dynamically per scene!)
+    const hemi = new THREE.HemisphereLight(0xf6ead6, 0x0b101c, 0.52);
+    const sunKey = new THREE.DirectionalLight(0xfff5e4, 1.45);
     sunKey.position.set(7, 9, 9);
-    const hqWarmMain = new THREE.PointLight(0xffebd0, 3.0, 22, 1.5);
-    hqWarmMain.position.set(0, 3.6, 1.6);
-    const deskReadingLamp = new THREE.PointLight(0xffe6bd, 2.1, 14, 1.6);
-    deskReadingLamp.position.set(0, 2.35, 1.85);
-    const cyanFill = new THREE.PointLight(0x7beeff, 1.1, 18);
-    cyanFill.position.set(-4.5, 2.4, -1.5);
+    const hqWarmMain = new THREE.PointLight(0xffdfb4, 2.2, 20, 1.6);
+    hqWarmMain.position.set(0, 3.3, 1.1);
+    const deskReadingLamp = new THREE.PointLight(0xffe1b0, 1.45, 11, 1.8);
+    deskReadingLamp.position.set(0.35, 2.35, 1.85);
+    const cyanFill = new THREE.PointLight(0x3ad6f5, 0.75, 16, 1.6);
+    cyanFill.position.set(-4.5, 2.2, -1.8);
     scene.add(hemi, sunKey, hqWarmMain, deskReadingLamp, cyanFill);
 
     // =========================================================================
@@ -581,54 +581,56 @@ export default function Scene3D({
     const roomMotionTex = loadTex('/assets/studio/room_motion.jpg');
     const roomPodcastTex = loadTex('/assets/studio/room_podcast.jpg');
 
+    // Cohesive ArchDaily Night-Luxury Material Grading:
+    // Deep Obsidian Nero Marble + Dark Espresso Smoked Walnut + Rich Aged Chocolate Desk + Brushed Champagne Brass
     const matMarbleFloor = track(
       new THREE.MeshStandardMaterial({
         map: marbleTex,
-        color: 0xffffff,
-        metalness: 0.22,
-        roughness: 0.16,
-        envMapIntensity: 1.35,
+        color: 0x5d6572,
+        metalness: 0.3,
+        roughness: 0.14,
+        envMapIntensity: 0.78,
       })
     );
     const matWalnutWall = track(
       new THREE.MeshStandardMaterial({
         map: walnutWallTex,
-        color: 0xf0e4d6,
-        metalness: 0.14,
-        roughness: 0.52,
-        envMapIntensity: 0.9,
+        color: 0x6f5949,
+        metalness: 0.12,
+        roughness: 0.56,
+        envMapIntensity: 0.45,
       })
     );
     const matDarkBronze = track(
       new THREE.MeshStandardMaterial({
-        color: 0x26211d,
-        metalness: 0.86,
-        roughness: 0.26,
-        envMapIntensity: 1.5,
+        color: 0x1e1915,
+        metalness: 0.84,
+        roughness: 0.28,
+        envMapIntensity: 1.0,
       })
     );
     const matBrass = track(
       new THREE.MeshStandardMaterial({
-        color: 0xdcb978,
-        metalness: 0.92,
-        roughness: 0.2,
-        envMapIntensity: 1.6,
+        color: 0xcfa966,
+        metalness: 0.9,
+        roughness: 0.22,
+        envMapIntensity: 1.15,
       })
     );
     const matCeiling = track(
       new THREE.MeshStandardMaterial({
-        color: 0x11151d,
-        metalness: 0.15,
-        roughness: 0.72,
+        color: 0x0b0e14,
+        metalness: 0.12,
+        roughness: 0.78,
       })
     );
     const matDeskWood = track(
       new THREE.MeshStandardMaterial({
         map: deskWalnutTex,
-        color: 0xffffff,
-        metalness: 0.08,
-        roughness: 0.34,
-        envMapIntensity: 1.05,
+        color: 0x7b5f4a,
+        metalness: 0.06,
+        roughness: 0.4,
+        envMapIntensity: 0.48,
       })
     );
     const matGlassDoor = track(
@@ -952,39 +954,44 @@ export default function Scene3D({
     const matCoverEmbossed = track(
       new THREE.MeshStandardMaterial({
         map: buildLeatherCoverTexture(null),
-        roughness: 0.44,
-        metalness: 0.24,
-        envMapIntensity: 1.15,
+        roughness: 0.46,
+        metalness: 0.22,
+        envMapIntensity: 0.75,
       })
     );
+    // Matte archival paper: low envMapIntensity + high roughness guarantees ZERO glare washout & razor-sharp ink!
     const matPage1Story = track(
       new THREE.MeshStandardMaterial({
         map: buildPage1StoryTexture(null, tInit.book, langRef.current),
-        roughness: 0.86,
-        metalness: 0.02,
+        roughness: 0.96,
+        metalness: 0.0,
+        envMapIntensity: 0.16,
       })
     );
     const matPage1Media = track(
       new THREE.MeshStandardMaterial({
         map: buildPage1MediaTexture(null, null, tInit.book, langRef.current),
-        roughness: 0.84,
-        metalness: 0.02,
+        roughness: 0.95,
+        metalness: 0.0,
+        envMapIntensity: 0.16,
         side: THREE.FrontSide,
       })
     );
     const matPage2Closing = track(
       new THREE.MeshStandardMaterial({
         map: buildPage2ClosingTexture(null, tInit.finale, tInit.footer, langRef.current),
-        roughness: 0.86,
-        metalness: 0.02,
+        roughness: 0.96,
+        metalness: 0.0,
+        envMapIntensity: 0.16,
         side: THREE.FrontSide,
       })
     );
     const matPage2PhoneUnderlay = track(
       new THREE.MeshStandardMaterial({
         map: buildPage2PhoneUnderlayTexture(null, tInit.book, langRef.current),
-        roughness: 0.86,
-        metalness: 0.02,
+        roughness: 0.96,
+        metalness: 0.0,
+        envMapIntensity: 0.16,
       })
     );
 
@@ -1215,6 +1222,11 @@ export default function Scene3D({
       hqGroup.visible = !inSpace;
 
       if (inSpace) {
+        // Space lighting profile
+        sunKey.intensity = 1.5;
+        hemi.intensity = 0.48;
+        hqWarmMain.intensity = 0.0;
+        deskReadingLamp.intensity = 0.0;
         const diveT = smoothstep(0.14, 0.335, sp);
 
         // Position real Planet Earth cleanly behind the Lanyard side, then center into Cairo on dive!
@@ -1257,6 +1269,12 @@ export default function Scene3D({
         const bookDiveT = smoothstep(0.56, 0.70, sp);
         const coverOpenT = smoothstep(0.60, 0.72, sp);
         const flipT = smoothstep(0.78, 0.91, sp);
+
+        // Dynamically grade architectural studio lighting vs balanced zero-glare book reading light!
+        sunKey.intensity = 0.42 * (1 - bookDiveT) + 0.28 * bookDiveT;
+        hemi.intensity = 0.46 * (1 - bookDiveT) + 0.62 * bookDiveT;
+        hqWarmMain.intensity = 2.4 * (1 - bookDiveT) + 0.75 * bookDiveT;
+        deskReadingLamp.intensity = 1.55 * (1 - bookDiveT) + 1.05 * bookDiveT;
 
         // Animate the 3 Real Glass & Bronze Studio Doors (physical 3D swing + interior room lighting!)
         let doorFocusX = 0;

@@ -38,38 +38,42 @@ function drawRoundedRect(ctx, x, y, w, h, r) {
  */
 function paintArchivalPaperBase(ctx, paperImg, spineSide = 'left') {
   ctx.save();
-  ctx.fillStyle = '#f3ece0';
+  // Rich warm museum-parchment tone that never blows out under 3D studio light
+  ctx.fillStyle = '#e5d6be';
   ctx.fillRect(0, 0, PAGE_W, PAGE_H);
 
   if (paperImg && paperImg.complete && paperImg.naturalWidth > 0) {
-    ctx.globalAlpha = 0.92;
+    ctx.globalAlpha = 0.62;
     ctx.drawImage(paperImg, 0, 0, PAGE_W, PAGE_H);
     ctx.globalAlpha = 1;
+    // Warm archival tint glaze over paper fibers
+    ctx.fillStyle = 'rgba(218, 198, 166, 0.34)';
+    ctx.fillRect(0, 0, PAGE_W, PAGE_H);
   }
 
-  // Subtle warm paper vignette
+  // Subtle warm parchment vignette around edges
   const vig = ctx.createRadialGradient(
     PAGE_W * 0.5,
     PAGE_H * 0.5,
-    PAGE_W * 0.2,
+    PAGE_W * 0.22,
     PAGE_W * 0.5,
     PAGE_H * 0.5,
-    PAGE_H * 0.65
+    PAGE_H * 0.66
   );
-  vig.addColorStop(0, 'rgba(255, 250, 240, 0.08)');
-  vig.addColorStop(1, 'rgba(130, 108, 82, 0.16)');
+  vig.addColorStop(0, 'rgba(255, 248, 236, 0.14)');
+  vig.addColorStop(1, 'rgba(92, 68, 40, 0.24)');
   ctx.fillStyle = vig;
   ctx.fillRect(0, 0, PAGE_W, PAGE_H);
 
   // Realistic soft binding gutter shadow along the spine side!
-  const gutterW = 135;
+  const gutterW = 140;
   const g =
     spineSide === 'left'
       ? ctx.createLinearGradient(0, 0, gutterW, 0)
       : ctx.createLinearGradient(PAGE_W, 0, PAGE_W - gutterW, 0);
-  g.addColorStop(0, 'rgba(34, 24, 15, 0.42)');
-  g.addColorStop(0.28, 'rgba(55, 40, 25, 0.18)');
-  g.addColorStop(0.65, 'rgba(85, 65, 42, 0.05)');
+  g.addColorStop(0, 'rgba(24, 15, 7, 0.54)');
+  g.addColorStop(0.28, 'rgba(42, 28, 14, 0.24)');
+  g.addColorStop(0.65, 'rgba(72, 52, 28, 0.06)');
   g.addColorStop(1, 'rgba(0, 0, 0, 0)');
   ctx.fillStyle = g;
   ctx.fillRect(spineSide === 'left' ? 0 : PAGE_W - gutterW, 0, gutterW, PAGE_H);
@@ -77,19 +81,19 @@ function paintArchivalPaperBase(ctx, paperImg, spineSide = 'left') {
   // Subtle outer page edge warmth
   const outer =
     spineSide === 'left'
-      ? ctx.createLinearGradient(PAGE_W - 24, 0, PAGE_W, 0)
-      : ctx.createLinearGradient(24, 0, 0, 0);
+      ? ctx.createLinearGradient(PAGE_W - 26, 0, PAGE_W, 0)
+      : ctx.createLinearGradient(26, 0, 0, 0);
   outer.addColorStop(0, 'rgba(0, 0, 0, 0)');
-  outer.addColorStop(1, 'rgba(88, 66, 42, 0.22)');
+  outer.addColorStop(1, 'rgba(72, 50, 26, 0.28)');
   ctx.fillStyle = outer;
-  ctx.fillRect(spineSide === 'left' ? PAGE_W - 24 : 0, 0, 24, PAGE_H);
+  ctx.fillRect(spineSide === 'left' ? PAGE_W - 26 : 0, 0, 26, PAGE_H);
 
-  // Delicate architectural double brass border printed on paper
-  ctx.strokeStyle = 'rgba(128, 92, 38, 0.62)';
-  ctx.lineWidth = 2.5;
+  // Crisp double deep-bronze architectural border printed on parchment
+  ctx.strokeStyle = 'rgba(116, 78, 28, 0.78)';
+  ctx.lineWidth = 3;
   ctx.strokeRect(52, 46, PAGE_W - 104, PAGE_H - 92);
-  ctx.strokeStyle = 'rgba(128, 92, 38, 0.26)';
-  ctx.lineWidth = 1.2;
+  ctx.strokeStyle = 'rgba(116, 78, 28, 0.36)';
+  ctx.lineWidth = 1.5;
   ctx.strokeRect(62, 56, PAGE_W - 124, PAGE_H - 112);
 
   ctx.restore();
@@ -214,100 +218,100 @@ export function buildPage1StoryTexture(paperImg, bookData, lang = 'ar') {
   ctx.textBaseline = 'top';
 
   // Top folio bar
-  ctx.fillStyle = '#5c3f14';
-  ctx.font = isAr ? '800 25px Cairo, sans-serif' : '700 21px "JetBrains Mono", monospace';
+  ctx.fillStyle = '#5c3b0e';
+  ctx.font = isAr ? '800 27px Cairo, sans-serif' : '800 22px "JetBrains Mono", monospace';
   ctx.textAlign = isAr ? 'right' : 'left';
-  ctx.fillText(bookData.page1Tag, isAr ? PAGE_W - padX : padX, 86);
+  ctx.fillText(bookData.page1Tag, isAr ? PAGE_W - padX : padX, 84);
 
-  ctx.fillStyle = '#0a4f61';
-  ctx.font = '800 26px "JetBrains Mono", monospace';
+  ctx.fillStyle = '#084c5e';
+  ctx.font = '800 28px "JetBrains Mono", monospace';
   ctx.textAlign = isAr ? 'left' : 'right';
   ctx.fillText('01', isAr ? padX : PAGE_W - padX, 84);
 
-  ctx.strokeStyle = 'rgba(139, 104, 52, 0.35)';
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(110, 74, 24, 0.58)';
+  ctx.lineWidth = 2.5;
   ctx.beginPath();
   ctx.moveTo(padX, 134);
   ctx.lineTo(PAGE_W - padX, 134);
   ctx.stroke();
 
-  // Headline printed in deep obsidian ink
+  // Headline printed in rich jet-obsidian ink
   ctx.textAlign = isAr ? 'right' : 'left';
-  ctx.fillStyle = '#151923';
-  ctx.font = isAr ? '800 46px Cairo, sans-serif' : '800 42px Syne, sans-serif';
+  ctx.fillStyle = '#0a0d14';
+  ctx.font = isAr ? '800 47px Cairo, sans-serif' : '800 42px Syne, sans-serif';
   const titleLines = wrapLines(ctx, bookData.page1Title, usableW);
-  let y = 166;
+  let y = 162;
   titleLines.forEach((ln) => {
     ctx.fillText(ln, isAr ? PAGE_W - padX : padX, y);
     y += isAr ? 62 : 52;
   });
 
-  // Subtitle
-  y += 12;
-  ctx.fillStyle = '#464d5c';
-  ctx.font = isAr ? '600 27px Cairo, sans-serif' : '500 24px "Space Grotesk", sans-serif';
+  // High-contrast bold ink subtitle
+  y += 10;
+  ctx.fillStyle = '#1b2230';
+  ctx.font = isAr ? '700 28px Cairo, sans-serif' : '600 24px "Space Grotesk", sans-serif';
   const descLines = wrapLines(ctx, bookData.page1Desc, usableW);
   descLines.forEach((ln) => {
     ctx.fillText(ln, isAr ? PAGE_W - padX : padX, y);
     y += isAr ? 42 : 35;
   });
 
-  // 4 Printed Pillars with warm archival ink cards & gold numeral seals
-  y += 30;
-  const cardH = 168;
-  const cardGap = 20;
+  // 4 Printed Pillars with rich warm paper tint cards & sharp dark ink
+  y += 26;
+  const cardH = 172;
+  const cardGap = 18;
 
   (bookData.pillars || []).slice(0, 4).forEach((pillar, idx) => {
     drawRoundedRect(ctx, padX, y, usableW, cardH, 18);
-    ctx.fillStyle = 'rgba(255, 252, 245, 0.68)';
+    ctx.fillStyle = 'rgba(247, 240, 227, 0.78)';
     ctx.fill();
-    ctx.strokeStyle = 'rgba(154, 120, 68, 0.36)';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(122, 84, 32, 0.62)';
+    ctx.lineWidth = 2.5;
     ctx.stroke();
 
-    // Gold circular seal number
-    const badgeR = 28;
+    // Gold & obsidian circular seal number
+    const badgeR = 29;
     const badgeCx = isAr ? PAGE_W - padX - 48 : padX + 48;
     const badgeCy = y + 54;
     ctx.beginPath();
     ctx.arc(badgeCx, badgeCy, badgeR, 0, Math.PI * 2);
-    ctx.fillStyle = '#132030';
+    ctx.fillStyle = '#0e1726';
     ctx.fill();
-    ctx.strokeStyle = '#c99f57';
-    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = '#c89b4b';
+    ctx.lineWidth = 3;
     ctx.stroke();
 
     ctx.save();
     ctx.direction = 'ltr';
-    ctx.fillStyle = '#f3dba4';
-    ctx.font = '800 23px "JetBrains Mono", monospace';
+    ctx.fillStyle = '#f8e2b0';
+    ctx.font = '800 24px "JetBrains Mono", monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(`0${idx + 1}`, badgeCx, badgeCy + 1);
     ctx.restore();
 
     const textEdge = isAr ? PAGE_W - padX - 96 : padX + 96;
-    const textMaxW = usableW - 122;
+    const textMaxW = usableW - 120;
 
     ctx.textAlign = isAr ? 'right' : 'left';
     ctx.textBaseline = 'top';
-    ctx.fillStyle = '#121824';
-    ctx.font = isAr ? '800 28px Cairo, sans-serif' : '700 25px "Space Grotesk", sans-serif';
-    ctx.fillText(pillar.title, textEdge, y + 24);
+    ctx.fillStyle = '#0a0d14';
+    ctx.font = isAr ? '800 30px Cairo, sans-serif' : '800 26px "Space Grotesk", sans-serif';
+    ctx.fillText(pillar.title, textEdge, y + 20);
 
-    ctx.fillStyle = '#4e5565';
-    ctx.font = isAr ? '600 22px Cairo, sans-serif' : '500 20px "Space Grotesk", sans-serif';
+    ctx.fillStyle = '#1f2636';
+    ctx.font = isAr ? '700 24px Cairo, sans-serif' : '600 21px "Space Grotesk", sans-serif';
     const pLines = wrapLines(ctx, pillar.desc, textMaxW).slice(0, 2);
     pLines.forEach((ln, li) => {
-      ctx.fillText(ln, textEdge, y + 70 + li * 34);
+      ctx.fillText(ln, textEdge, y + 70 + li * 36);
     });
 
     y += cardH + cardGap;
   });
 
   // Bottom folio line
-  ctx.fillStyle = 'rgba(110, 88, 56, 0.72)';
-  ctx.font = isAr ? '700 21px Cairo, sans-serif' : '600 18px "JetBrains Mono", monospace';
+  ctx.fillStyle = '#4a3519';
+  ctx.font = isAr ? '800 22px Cairo, sans-serif' : '700 19px "JetBrains Mono", monospace';
   ctx.textAlign = 'center';
   ctx.fillText(
     isAr ? 'AMIR DIGITAL STUDIO  •  صفحة 01 من 02' : 'AMIR DIGITAL STUDIO  •  PAGE 01 OF 02',
@@ -427,26 +431,26 @@ export function buildPage1MediaTexture(paperImg, showreelImg, bookData, lang = '
   stats.slice(0, 3).forEach((st, i) => {
     const bx = padX + i * (sW + sGap);
     drawRoundedRect(ctx, bx, sy, sW, sH, 18);
-    ctx.fillStyle = 'rgba(255, 252, 245, 0.72)';
+    ctx.fillStyle = 'rgba(247, 240, 227, 0.84)';
     ctx.fill();
-    ctx.strokeStyle = 'rgba(154, 120, 68, 0.38)';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(122, 84, 32, 0.62)';
+    ctx.lineWidth = 2.5;
     ctx.stroke();
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#0a4f61';
-    ctx.font = isAr ? '800 44px Cairo, sans-serif' : '800 42px "JetBrains Mono", monospace';
+    ctx.fillStyle = '#084c5e';
+    ctx.font = isAr ? '800 46px Cairo, sans-serif' : '800 42px "JetBrains Mono", monospace';
     ctx.fillText(st.val, bx + sW * 0.5, sy + 64);
 
-    ctx.fillStyle = '#3f4756';
-    ctx.font = isAr ? '700 22px Cairo, sans-serif' : '600 19px "Space Grotesk", sans-serif';
+    ctx.fillStyle = '#181e2c';
+    ctx.font = isAr ? '800 24px Cairo, sans-serif' : '700 20px "Space Grotesk", sans-serif';
     ctx.fillText(st.lbl, bx + sW * 0.5, sy + 124);
   });
 
-  // Studio Quote Strip printed elegantly below metrics
-  ctx.fillStyle = '#5c4b34';
-  ctx.font = isAr ? '700 25px Cairo, sans-serif' : '600 22px "Space Grotesk", sans-serif';
+  // Studio Quote Strip printed in deep warm espresso ink
+  ctx.fillStyle = '#2d2010';
+  ctx.font = isAr ? '800 27px Cairo, sans-serif' : '700 23px "Space Grotesk", sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
   const quote = isAr
@@ -502,18 +506,18 @@ export function buildPage2ClosingTexture(paperImg, finaleData, footerData, lang 
   ctx.textBaseline = 'top';
 
   // Top folio bar
-  ctx.fillStyle = '#5c3f14';
-  ctx.font = isAr ? '800 25px Cairo, sans-serif' : '700 21px "JetBrains Mono", monospace';
+  ctx.fillStyle = '#5c3b0e';
+  ctx.font = isAr ? '800 27px Cairo, sans-serif' : '800 22px "JetBrains Mono", monospace';
   ctx.textAlign = isAr ? 'right' : 'left';
-  ctx.fillText(finaleData.tag, isAr ? PAGE_W - padX : padX, 86);
+  ctx.fillText(finaleData.tag, isAr ? PAGE_W - padX : padX, 84);
 
-  ctx.fillStyle = '#0a4f61';
-  ctx.font = '800 26px "JetBrains Mono", monospace';
+  ctx.fillStyle = '#084c5e';
+  ctx.font = '800 28px "JetBrains Mono", monospace';
   ctx.textAlign = isAr ? 'left' : 'right';
   ctx.fillText('02', isAr ? padX : PAGE_W - padX, 84);
 
-  ctx.strokeStyle = 'rgba(139, 104, 52, 0.35)';
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(110, 74, 24, 0.58)';
+  ctx.lineWidth = 2.5;
   ctx.beginPath();
   ctx.moveTo(padX, 134);
   ctx.lineTo(PAGE_W - padX, 134);
@@ -521,66 +525,69 @@ export function buildPage2ClosingTexture(paperImg, finaleData, footerData, lang 
 
   // Headline
   ctx.textAlign = isAr ? 'right' : 'left';
-  ctx.fillStyle = '#151923';
-  ctx.font = isAr ? '800 46px Cairo, sans-serif' : '800 42px Syne, sans-serif';
-  let y = 166;
+  ctx.fillStyle = '#0a0d14';
+  ctx.font = isAr ? '800 47px Cairo, sans-serif' : '800 42px Syne, sans-serif';
+  let y = 162;
   wrapLines(ctx, finaleData.title, usableW).forEach((ln) => {
     ctx.fillText(ln, isAr ? PAGE_W - padX : padX, y);
     y += isAr ? 62 : 52;
   });
 
-  // Subtitle
+  // Crisp High-Contrast Subtitle
   y += 14;
-  ctx.fillStyle = '#464d5c';
-  ctx.font = isAr ? '600 26px Cairo, sans-serif' : '500 23px "Space Grotesk", sans-serif';
+  ctx.fillStyle = '#1b2230';
+  ctx.font = isAr ? '700 28px Cairo, sans-serif' : '600 24px "Space Grotesk", sans-serif';
   wrapLines(ctx, finaleData.sub, usableW).forEach((ln) => {
     ctx.fillText(ln, isAr ? PAGE_W - padX : padX, y);
-    y += isAr ? 42 : 34;
+    y += isAr ? 44 : 36;
   });
 
-  // 3 Steps
-  y += 38;
+  // 3 High-Contrast Printed Steps
+  y += 34;
   (finaleData.pillars || []).slice(0, 3).forEach((step) => {
-    const sh = 152;
+    const sh = 158;
     drawRoundedRect(ctx, padX, y, usableW, sh, 18);
-    ctx.fillStyle = 'rgba(255, 252, 245, 0.72)';
+    ctx.fillStyle = 'rgba(247, 240, 227, 0.82)';
     ctx.fill();
-    ctx.strokeStyle = 'rgba(154, 120, 68, 0.38)';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(122, 84, 32, 0.62)';
+    ctx.lineWidth = 2.5;
     ctx.stroke();
 
     const bx = isAr ? PAGE_W - padX - 48 : padX + 48;
-    const by = y + 52;
+    const by = y + 54;
     ctx.beginPath();
-    ctx.arc(bx, by, 28, 0, Math.PI * 2);
-    ctx.fillStyle = '#0a4f61';
+    ctx.arc(bx, by, 29, 0, Math.PI * 2);
+    ctx.fillStyle = '#084c5e';
     ctx.fill();
+    ctx.strokeStyle = '#c89b4b';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
 
     ctx.save();
     ctx.direction = 'ltr';
     ctx.fillStyle = '#ffffff';
-    ctx.font = '800 23px "JetBrains Mono", monospace';
+    ctx.font = '800 24px "JetBrains Mono", monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(step.num, bx, by + 1);
     ctx.restore();
 
     const textEdge = isAr ? PAGE_W - padX - 96 : padX + 96;
-    const textMaxW = usableW - 122;
+    const textMaxW = usableW - 120;
 
     ctx.textAlign = isAr ? 'right' : 'left';
     ctx.textBaseline = 'top';
-    ctx.fillStyle = '#121824';
-    ctx.font = isAr ? '800 28px Cairo, sans-serif' : '700 25px "Space Grotesk", sans-serif';
-    ctx.fillText(step.title, textEdge, y + 24);
+    ctx.fillStyle = '#0a0d14';
+    ctx.font = isAr ? '800 30px Cairo, sans-serif' : '800 26px "Space Grotesk", sans-serif';
+    ctx.fillText(step.title, textEdge, y + 22);
 
-    ctx.fillStyle = '#4e5565';
-    ctx.font = isAr ? '600 22px Cairo, sans-serif' : '500 20px "Space Grotesk", sans-serif';
+    ctx.fillStyle = '#1f2636';
+    ctx.font = isAr ? '700 24px Cairo, sans-serif' : '600 21px "Space Grotesk", sans-serif';
     wrapLines(ctx, step.desc, textMaxW).slice(0, 2).forEach((ln, li) => {
-      ctx.fillText(ln, textEdge, y + 70 + li * 34);
+      ctx.fillText(ln, textEdge, y + 72 + li * 36);
     });
 
-    y += sh + 22;
+    y += sh + 20;
   });
 
   // Authentic Studio Gold Seal Emblem
@@ -611,8 +618,8 @@ export function buildPage2ClosingTexture(paperImg, finaleData, footerData, lang 
   ctx.restore();
 
   // Footer
-  ctx.fillStyle = 'rgba(84, 70, 52, 0.8)';
-  ctx.font = isAr ? '700 20px Cairo, sans-serif' : '600 18px "JetBrains Mono", monospace';
+  ctx.fillStyle = '#3b2a14';
+  ctx.font = isAr ? '800 22px Cairo, sans-serif' : '700 19px "JetBrains Mono", monospace';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
   ctx.fillText(`${footerData.rights}  •  ${footerData.location}`, PAGE_W * 0.5, PAGE_H - 96);
@@ -643,18 +650,18 @@ export function buildPage2PhoneUnderlayTexture(paperImg, bookData, lang = 'ar') 
   ctx.textBaseline = 'top';
 
   // Top folio bar
-  ctx.fillStyle = '#5c3f14';
-  ctx.font = isAr ? '800 25px Cairo, sans-serif' : '700 21px "JetBrains Mono", monospace';
+  ctx.fillStyle = '#5c3b0e';
+  ctx.font = isAr ? '800 27px Cairo, sans-serif' : '800 22px "JetBrains Mono", monospace';
   ctx.textAlign = isAr ? 'right' : 'left';
-  ctx.fillText(bookData.page2Tag, isAr ? PAGE_W - padX : padX, 86);
+  ctx.fillText(bookData.page2Tag, isAr ? PAGE_W - padX : padX, 84);
 
-  ctx.fillStyle = '#0a4f61';
-  ctx.font = '800 26px "JetBrains Mono", monospace';
+  ctx.fillStyle = '#084c5e';
+  ctx.font = '800 28px "JetBrains Mono", monospace';
   ctx.textAlign = isAr ? 'left' : 'right';
   ctx.fillText('02', isAr ? padX : PAGE_W - padX, 84);
 
-  ctx.strokeStyle = 'rgba(139, 104, 52, 0.35)';
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(110, 74, 24, 0.58)';
+  ctx.lineWidth = 2.5;
   ctx.beginPath();
   ctx.moveTo(padX, 134);
   ctx.lineTo(PAGE_W - padX, 134);
