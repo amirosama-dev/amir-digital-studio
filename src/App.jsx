@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  ArrowUpRight,
   Play,
   Menu,
   X,
@@ -11,27 +10,41 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import Scene3D from './components/Scene3D';
+import LanyardBadge from './components/LanyardBadge';
+import StudioPortals from './components/StudioPortals';
+import BookExperience from './components/BookExperience';
+import IncomingCallBanner from './components/IncomingCallBanner';
 import VideoModal from './components/VideoModal';
 import SalesChatbot from './components/SalesChatbot';
-import LanyardBadge from './components/LanyardBadge';
-import SalesEngineSimulator from './components/SalesEngineSimulator';
-import StudioPortals from './components/StudioPortals';
-import IPhoneFinale from './components/IPhoneFinale';
 import { soundEngine } from './utils/soundEngine';
 import { CONTENT } from './data/content';
 
-const CHAPTER_IDS = ['top', 'engine', 'portals', 'contact'];
+function clamp01(v) {
+  return Math.max(0, Math.min(1, v));
+}
+
+function smoothstep(a, b, x) {
+  const t = clamp01((x - a) / (b - a));
+  return t * t * (3 - 2 * t);
+}
+
+// Exact scroll anchors for the 4 connected beats of our One-Take Cinema Journey
+const STOPS = {
+  earth: 0.0,
+  hq: 0.49,
+  book1: 0.75,
+  book2: 0.97,
+};
 
 export default function App() {
-  // Arabic default with 1-click EN switcher
   const [lang, setLang] = useState('ar');
-  const [activeScene, setActiveScene] = useState(0);
+  const [scrollP, setScrollP] = useState(0);
+  const [openDoorId, setOpenDoorId] = useState(null);
   const [activeVideo, setActiveVideo] = useState(null);
-  const [portalModalOpen, setPortalModalOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [callDismissed, setCallDismissed] = useState(false);
 
-  const trackRefs = useRef([]);
-
+  const scrollRef = useRef(0);
   const t = CONTENT[lang];
   const studioShowreel =
     t.videos.find((v) => v.id === 'studio-showreel') || t.videos[0];
@@ -41,42 +54,29 @@ export default function App() {
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   }, [lang]);
 
-  // Accurate scroll-driven chapter detector (triggers crisp 100vh scene transitions!)
+  // Continuous scroll progress listener driving Earth Dive -> Studio HQ -> 3D Book -> Page Flip -> Call
   useEffect(() => {
     let rafId = 0;
 
-    const updateActiveChapter = () => {
+    const readScroll = () => {
       rafId = 0;
-      const vh = window.innerHeight || 1;
-      const probeY = vh * 0.48;
-      let bestIdx = 0;
-      let bestDist = Infinity;
-
-      for (let i = 0; i < CHAPTER_IDS.length; i++) {
-        const el = trackRefs.current[i];
-        if (!el) continue;
-        const rect = el.getBoundingClientRect();
-        if (rect.top <= probeY && rect.bottom >= probeY) {
-          bestIdx = i;
-          bestDist = 0;
-          break;
-        }
-        const center = (rect.top + rect.bottom) * 0.5;
-        const dist = Math.abs(center - probeY);
-        if (dist < bestDist) {
-          bestDist = dist;
-          bestIdx = i;
-        }
+      const maxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      const p = clamp01(window.scrollY / maxScroll);
+      scrollRef.current = p;
+      setScrollP(p);
+      if (p < 0.78) {
+        setCallDismissed(false);
       }
-
-      setActiveScene((prev) => (prev === bestIdx ? prev : bestIdx));
     };
 
     const onScroll = () => {
-      if (!rafId) rafId = requestAnimationFrame(updateActiveChapter);
+      if (!rafId) rafId = requestAnimationFrame(readScroll);
     };
 
-    updateActiveChapter();
+    readScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
     return () => {
@@ -86,46 +86,80 @@ export default function App() {
     };
   }, []);
 
-  // Lock page scroll when modal or mobile drawer is open
+  // Lock body scroll when Door Modal, Video Modal, or Mobile Drawer is active
   useEffect(() => {
-    const locked = Boolean(activeVideo) || portalModalOpen || mobileMenuOpen;
+    const locked = Boolean(activeVideo) || Boolean(openDoorId) || mobileMenuOpen;
     document.body.style.overflow = locked ? 'hidden' : '';
     return () => {
       document.body.style.overflow = '';
     };
-  }, [activeVideo, portalModalOpen, mobileMenuOpen]);
+  }, [activeVideo, openDoorId, mobileMenuOpen]);
 
-  const scrollToChapter = (idx) => {
+  const scrollToRatio = (ratio) => {
     setMobileMenuOpen(false);
-    const el = trackRefs.current[idx];
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    setOpenDoorId(null);
+    const maxScroll = Math.max(
+      1,
+      document.documentElement.scrollHeight - window.innerHeight
+    );
+    window.scrollTo({
+      top: Math.round(maxScroll * ratio),
+      behavior: 'smooth',
+    });
   };
+
+  const handleManualBookFlip = (targetPage) => {
+    scrollToRatio(targetPage === 1 ? STOPS.book2 : STOPS.book1);
+  };
+
+  // Derived continuous animation curves from scrollP (0.00 -> 1.00)
+  const heroOpacity = 1 - smoothstep(0.11, 0.21, scrollP);
+  const heroShiftY = -smoothstep(0.11, 0.22, scrollP) * 48;
+  const heroInteractive = heroOpacity > 0.25;
+
+  const hqIn = smoothstep(0.36, 0.44, scrollP);
+  const hqOut = 1 - smoothstep(0.56, 0.63, scrollP);
+  const hqOpacity = hqIn * hqOut;
+  const hqInteractive = hqOpacity > 0.25;
+
+  const bookOpacity = smoothstep(0.67, 0.74, scrollP);
+  const bookScale = 0.88 + bookOpacity * 0.12;
+  const bookInteractive = bookOpacity > 0.35;
+
+  // Live continuous 3D Page Flip driven directly by scroll wheel (0.79 -> 0.91)
+  const flipProgress = smoothstep(0.79, 0.91, scrollP);
+
+  // Incoming Call Banner appears when visitor reaches the bottom of the page
+  const showIncomingCall =
+    scrollP >= 0.92 && !callDismissed && !activeVideo && !openDoorId;
+
+  // Active nav indicator
+  const activeNavIdx =
+    scrollP < 0.33 ? 0 : scrollP < 0.65 ? 1 : scrollP < 0.86 ? 2 : 3;
+
+  const navItems = [
+    { label: t.nav.earth, ratio: STOPS.earth, idx: 0 },
+    { label: t.nav.hq, ratio: STOPS.hq, idx: 1 },
+    { label: t.nav.book, ratio: STOPS.book1, idx: 2 },
+    { label: t.nav.contact, ratio: STOPS.book2, idx: 3 },
+  ];
 
   const buildWaLink = (enText, arText) => {
     const text = lang === 'ar' ? arText : enText;
     return `https://wa.me/201158169323?text=${encodeURIComponent(text)}`;
   };
 
-  const navItems = [
-    { id: 'top', label: t.nav.hero, idx: 0 },
-    { id: 'engine', label: t.nav.engine, idx: 1 },
-    { id: 'portals', label: t.nav.portals, idx: 2 },
-    { id: 'contact', label: t.nav.contact, idx: 3 },
-  ];
-
   return (
     <>
-      {/* Full-Screen Fixed Isolated 4-World 3D Backdrop & Mood Engine */}
-      <Scene3D activeScene={activeScene} lang={lang} />
+      {/* Continuous Full-Viewport 3D Engine (Space Earth -> Dive -> HQ 3 Doors -> Desk Book) */}
+      <Scene3D scrollRef={scrollRef} lang={lang} openDoorId={openDoorId} />
 
-      {/* Minimal Floating Pill Top Navbar */}
+      {/* Minimal Floating Top Pill Navbar */}
       <header className="top-pill-nav">
         <button
           type="button"
           className="nav-brand"
-          onClick={() => scrollToChapter(0)}
+          onClick={() => scrollToRatio(STOPS.earth)}
         >
           <span className="nav-brand-dot" />
           <span>AMIR</span>
@@ -134,12 +168,12 @@ export default function App() {
         <nav className="nav-chapter-links" aria-label="Primary Navigation">
           {navItems.map((item) => (
             <button
-              key={item.id}
+              key={item.idx}
               type="button"
-              className={`nav-link-btn ${activeScene === item.idx ? 'is-active' : ''}`}
+              className={`nav-link-btn ${activeNavIdx === item.idx ? 'is-active' : ''}`}
               onClick={() => {
                 soundEngine.playClick();
-                scrollToChapter(item.idx);
+                scrollToRatio(item.ratio);
               }}
             >
               {item.label}
@@ -170,22 +204,19 @@ export default function App() {
         </div>
       </header>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Nav Sheet */}
       {mobileMenuOpen && (
         <div
           className="mobile-sheet-backdrop"
           onClick={() => setMobileMenuOpen(false)}
         >
-          <div
-            className="mobile-sheet"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <div className="mobile-sheet" onClick={(e) => e.stopPropagation()}>
             {navItems.map((item) => (
               <button
-                key={item.id}
+                key={item.idx}
                 type="button"
-                className={activeScene === item.idx ? 'is-active' : ''}
-                onClick={() => scrollToChapter(item.idx)}
+                className={activeNavIdx === item.idx ? 'is-active' : ''}
+                onClick={() => scrollToRatio(item.ratio)}
               >
                 {item.label}
               </button>
@@ -194,190 +225,191 @@ export default function App() {
         </div>
       )}
 
-      {/* Minimal Side Chapter Indicator Rail (4 Dots) */}
-      <aside className="chapter-rail" aria-label="Chapters">
+      {/* Minimal Side 4-Beat Progress Rail */}
+      <aside className="chapter-rail" aria-label="Journey Progress">
         {navItems.map((item) => (
           <button
-            key={item.id}
+            key={item.idx}
             type="button"
-            className={`rail-dot ${activeScene === item.idx ? 'is-active' : ''}`}
+            className={`rail-dot ${activeNavIdx === item.idx ? 'is-active' : ''}`}
             title={item.label}
             aria-label={item.label}
-            onClick={() => scrollToChapter(item.idx)}
+            onClick={() => scrollToRatio(item.ratio)}
           />
         ))}
       </aside>
 
       {/* ================================================================== */}
-      {/* STICKY 100SVH 4-CHAPTER CINEMATIC TRACK (SINGLE ACTIVE PANEL MODE) */}
+      {/* FIXED 100SVH CINEMA OVERLAY STAGE (DRIVEN BY CONTINUOUS SCROLL)    */}
       {/* ================================================================== */}
-      <main className="journey-main">
-        {/* CHAPTER 01: CLEAN HERO WITH PROMINENT 3D HANGING LANYARD PASS */}
-        <section
-          id="top"
-          ref={(el) => (trackRefs.current[0] = el)}
-          className="chapter-track"
-        >
-          <div className="chapter-sticky">
-            {activeScene === 0 && (
-              <div className="chapter-panel panel-enter hero-chapter-panel">
-                <div className="hero-text-col">
-                  <div className="avail-pill">
-                    <span className="live-dot is-green" />
-                    <span>{t.hero.status}</span>
-                  </div>
+      <div className="cinema-hud-viewport">
+        {/* ACT 1: SPACE + PLANET EARTH + 3D HANGING LANYARD PASS */}
+        {heroOpacity > 0.02 && (
+          <section
+            className="cinema-layer hero-layer"
+            style={{
+              opacity: heroOpacity,
+              transform: `translate3d(0, ${heroShiftY.toFixed(1)}px, 0)`,
+              pointerEvents: heroInteractive ? 'auto' : 'none',
+            }}
+          >
+            <div className="hero-chapter-panel">
+              <div className="hero-text-col">
+                <div className="avail-pill">
+                  <span className="live-dot is-green" />
+                  <span>{t.hero.status}</span>
+                </div>
 
-                  <h1 className="hero-display">
-                    <span>{t.hero.line1}</span>
-                    <span className="is-accent">{t.hero.line2}</span>
-                    <span>{t.hero.line3}</span>
-                  </h1>
+                <h1 className="hero-display">
+                  <span>{t.hero.line1}</span>
+                  <span className="is-accent">{t.hero.line2}</span>
+                  <span>{t.hero.line3}</span>
+                </h1>
 
-                  <p className="hero-lead">{t.hero.subtitle}</p>
+                <p className="hero-lead">{t.hero.subtitle}</p>
 
-                  <div className="hero-btn-row">
-                    {studioShowreel && (
-                      <button
-                        type="button"
-                        className="btn-accent"
-                        onClick={() => {
-                          soundEngine.playClick();
-                          setActiveVideo(studioShowreel);
-                        }}
-                      >
-                        <Play size={16} fill="currentColor" />
-                        {t.hero.ctaShowreel}
-                      </button>
-                    )}
+                <div className="hero-btn-row">
+                  {studioShowreel && (
                     <button
                       type="button"
-                      className="btn-outline"
+                      className="btn-accent"
                       onClick={() => {
                         soundEngine.playClick();
-                        scrollToChapter(3);
+                        setActiveVideo(studioShowreel);
                       }}
                     >
-                      {t.hero.ctaSecondary}
-                      <ArrowUpRight size={16} />
+                      <Play size={16} fill="currentColor" />
+                      {t.hero.ctaShowreel}
                     </button>
-                  </div>
-
-                  <div className="hero-socials-row">
-                    <a
-                      href="https://wa.me/201158169323"
-                      target="_blank"
-                      rel="noreferrer"
-                      aria-label="WhatsApp"
-                    >
-                      <MessageCircle size={16} />
-                    </a>
-                    <a
-                      href="https://www.instagram.com/amirdigital.studio/"
-                      target="_blank"
-                      rel="noreferrer"
-                      aria-label="Instagram"
-                    >
-                      <Instagram size={16} />
-                    </a>
-                    <a
-                      href="https://www.tiktok.com/@amirdigital.studio"
-                      target="_blank"
-                      rel="noreferrer"
-                      aria-label="TikTok"
-                    >
-                      <ExternalLink size={15} />
-                    </a>
-                    <a
-                      href="https://www.youtube.com/watch?v=AEkcVtQL7Tw"
-                      target="_blank"
-                      rel="noreferrer"
-                      aria-label="YouTube"
-                    >
-                      <Youtube size={16} />
-                    </a>
-                  </div>
-
+                  )}
                   <button
                     type="button"
-                    className="scroll-next-cue"
-                    onClick={() => scrollToChapter(1)}
+                    className="btn-outline"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      scrollToRatio(STOPS.hq);
+                    }}
                   >
-                    <ChevronDown size={15} />
-                    <span>{t.hero.scrollCue}</span>
+                    {t.hero.ctaSecondary}
                   </button>
                 </div>
 
-                {/* BIG Interactive 3D Physics Hanging Lanyard Pass */}
-                <div className="hero-lanyard-col">
-                  <LanyardBadge
-                    founderCard={t.hero.founderCard}
-                    lang={lang}
-                    waHref={buildWaLink(
-                      'Hi Amir, I saw your 3D studio pass — let’s build for my brand!',
-                      'أهلاً أمير، شفت الكارت الـ 3D على موقعك وعايز نبدأ مشروع لبراندى.'
-                    )}
-                  />
+                <div className="hero-socials-row">
+                  <a
+                    href="https://wa.me/201158169323"
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="WhatsApp"
+                  >
+                    <MessageCircle size={16} />
+                  </a>
+                  <a
+                    href="https://www.instagram.com/amirdigital.studio/"
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="Instagram"
+                  >
+                    <Instagram size={16} />
+                  </a>
+                  <a
+                    href="https://www.tiktok.com/@amirdigital.studio"
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="TikTok"
+                  >
+                    <ExternalLink size={15} />
+                  </a>
+                  <a
+                    href="https://www.youtube.com/watch?v=AEkcVtQL7Tw"
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="YouTube"
+                  >
+                    <Youtube size={16} />
+                  </a>
                 </div>
+
+                <button
+                  type="button"
+                  className="scroll-next-cue"
+                  onClick={() => scrollToRatio(STOPS.hq)}
+                >
+                  <ChevronDown size={15} />
+                  <span>{t.hero.scrollCue}</span>
+                </button>
               </div>
-            )}
-          </div>
-        </section>
 
-        {/* CHAPTER 02: ISOLATED 3D SALES ENGINE DIORAMA STAGE */}
-        <section
-          id="engine"
-          ref={(el) => (trackRefs.current[1] = el)}
-          className="chapter-track"
-        >
-          <div className="chapter-sticky">
-            {activeScene === 1 && (
-              <SalesEngineSimulator
-                data={t.salesEngine}
-                lang={lang}
-                active={activeScene === 1}
-              />
-            )}
-          </div>
-        </section>
+              <div className="hero-lanyard-col">
+                <LanyardBadge
+                  founderCard={t.hero.founderCard}
+                  lang={lang}
+                  waHref={buildWaLink(
+                    'Hi Amir, I saw your 3D studio pass — let’s build for my brand!',
+                    'أهلاً أمير، شفت الكارت الـ 3D على موقعك وعايز أبدأ مشروع لبراندى.'
+                  )}
+                />
+              </div>
+            </div>
+          </section>
+        )}
 
-        {/* CHAPTER 03: ISOLATED 4 MONUMENTAL 3D STUDIO PORTAL DOORS */}
-        <section
-          id="portals"
-          ref={(el) => (trackRefs.current[2] = el)}
-          className="chapter-track"
-        >
-          <div className="chapter-sticky">
-            {activeScene === 2 && (
-              <StudioPortals
-                portalsData={t.portals}
-                projects={t.projects}
-                videos={t.videos}
-                lang={lang}
-                onSelectVideo={(v) => setActiveVideo(v)}
-                onPortalModalChange={setPortalModalOpen}
-              />
-            )}
-          </div>
-        </section>
+        {/* ACT 2: INSIDE AMIR STUDIO HQ — 3 MONUMENTAL DOORS + DESK BOOK */}
+        {(hqOpacity > 0.02 || Boolean(openDoorId)) && (
+          <section
+            className="cinema-layer hq-layer"
+            style={{
+              opacity: openDoorId ? 1 : hqOpacity,
+              pointerEvents: hqInteractive || openDoorId ? 'auto' : 'none',
+            }}
+          >
+            <StudioPortals
+              hqData={t.hq}
+              projects={t.projects}
+              videos={t.videos}
+              lang={lang}
+              openDoorId={openDoorId}
+              setOpenDoorId={setOpenDoorId}
+              onSelectVideo={(v) => setActiveVideo(v)}
+              onJumpToBook={() => scrollToRatio(STOPS.book1)}
+            />
+          </section>
+        )}
 
-        {/* CHAPTER 04: ISOLATED 3D TITANIUM IPHONE FINALE */}
-        <section
-          id="contact"
-          ref={(el) => (trackRefs.current[3] = el)}
-          className="chapter-track is-last"
-        >
-          <div className="chapter-sticky">
-            {activeScene === 3 && (
-              <IPhoneFinale
-                finaleData={t.finale}
-                footerData={t.footer}
-                lang={lang}
-              />
-            )}
-          </div>
-        </section>
-      </main>
+        {/* ACT 3 & 4: INSIDE THE 3D BOOK — PAGE 1 -> LIVE 3D FLIP -> PAGE 2 PHONE */}
+        {bookOpacity > 0.02 && (
+          <section
+            className="cinema-layer book-layer"
+            style={{
+              opacity: bookOpacity,
+              transform: `scale(${bookScale.toFixed(3)})`,
+              pointerEvents: bookInteractive ? 'auto' : 'none',
+            }}
+          >
+            <BookExperience
+              bookData={t.book}
+              finaleData={t.finale}
+              footerData={t.footer}
+              showreel={studioShowreel}
+              lang={lang}
+              flipProgress={flipProgress}
+              onManualFlip={handleManualBookFlip}
+              onWatchShowreel={(v) => setActiveVideo(v)}
+            />
+          </section>
+        )}
+      </div>
 
+      {/* Continuous Scroll Spacer Driving the One-Take 3D Camera Rail */}
+      <main className="cinema-scroll-track" aria-hidden="true" />
+
+      {/* Bottom Incoming WhatsApp Call Banner ("أمير بيرن عليك...") */}
+      <IncomingCallBanner
+        visible={showIncomingCall}
+        onDismiss={() => setCallDismissed(true)}
+        lang={lang}
+      />
+
+      {/* Fullscreen Cinema Video Modal & Always-Available Corner AI Chatbot */}
       <VideoModal video={activeVideo} onClose={() => setActiveVideo(null)} />
       <SalesChatbot lang={lang} />
     </>

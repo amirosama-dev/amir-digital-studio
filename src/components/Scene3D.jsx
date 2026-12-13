@@ -1,69 +1,184 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 
-function createLaptopScreenTexture() {
+/**
+ * Procedurally paints a rich high-contrast Night Planet Earth texture (1024x512)
+ * with realistic ocean depth, stylized dark continents, and glowing city lights
+ * centered with a bright Cairo / Egypt & Gulf cluster.
+ */
+function createNightEarthTexture() {
+  const w = 1024;
+  const h = 512;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d');
+
+  // Deep midnight ocean gradient
+  const ocean = ctx.createLinearGradient(0, 0, 0, h);
+  ocean.addColorStop(0, '#071429');
+  ocean.addColorStop(0.5, '#040d1d');
+  ocean.addColorStop(1, '#071429');
+  ctx.fillStyle = ocean;
+  ctx.fillRect(0, 0, w, h);
+
+  // Subtle longitude/latitude orbital grid
+  ctx.strokeStyle = 'rgba(0, 240, 255, 0.05)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x <= w; x += 64) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, h);
+    ctx.stroke();
+  }
+  for (let y = 0; y <= h; y += 64) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(w, y);
+    ctx.stroke();
+  }
+
+  // Draw stylized realistic continental polygons (Africa, Middle East, Europe, Asia, Americas)
+  const drawPoly = (pts, fill = '#0f2238', stroke = 'rgba(0, 240, 255, 0.24)') => {
+    ctx.beginPath();
+    pts.forEach(([x, y], i) => {
+      if (i === 0) ctx.moveTo(x * w, y * h);
+      else ctx.lineTo(x * w, y * h);
+    });
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  };
+
+  // Africa (center-right around x=0.53, Egypt around x=0.585, y=0.34)
+  drawPoly([
+    [0.47, 0.30], [0.54, 0.29], [0.59, 0.33], [0.62, 0.44], [0.64, 0.50],
+    [0.60, 0.62], [0.56, 0.72], [0.52, 0.69], [0.50, 0.54], [0.45, 0.46],
+    [0.44, 0.37],
+  ]);
+
+  // Arabian Peninsula / Gulf (x=0.60..0.67, y=0.32..0.44)
+  drawPoly([
+    [0.595, 0.32], [0.64, 0.31], [0.68, 0.37], [0.66, 0.43], [0.615, 0.43],
+  ]);
+
+  // Europe
+  drawPoly([
+    [0.46, 0.27], [0.50, 0.20], [0.56, 0.16], [0.62, 0.19], [0.61, 0.28],
+    [0.54, 0.28], [0.49, 0.28],
+  ]);
+
+  // Asia
+  drawPoly([
+    [0.62, 0.18], [0.76, 0.15], [0.88, 0.20], [0.86, 0.34], [0.78, 0.45],
+    [0.72, 0.44], [0.68, 0.36], [0.62, 0.30],
+  ]);
+
+  // North America
+  drawPoly([
+    [0.10, 0.17], [0.24, 0.15], [0.30, 0.26], [0.25, 0.38], [0.19, 0.41],
+    [0.14, 0.31],
+  ]);
+
+  // South America
+  drawPoly([
+    [0.24, 0.47], [0.32, 0.50], [0.35, 0.60], [0.29, 0.76], [0.25, 0.68],
+    [0.23, 0.55],
+  ]);
+
+  // Australia
+  drawPoly([
+    [0.79, 0.60], [0.88, 0.61], [0.89, 0.70], [0.80, 0.71],
+  ]);
+
+  // Glowing golden-cyan city light clusters
+  const addCityGlow = (nx, ny, radius, color, count) => {
+    const cx = nx * w;
+    const cy = ny * h;
+    const g = ctx.createRadialGradient(cx, cy, 1, cx, cy, radius);
+    g.addColorStop(0, color);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.fill();
+
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const r = Math.random() * radius * 0.72;
+      ctx.fillStyle = i % 3 === 0 ? '#00f0ff' : '#ffd98a';
+      ctx.fillRect(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 2.2, 2.2);
+    }
+  };
+
+  // Bright Hero Beacon Cluster: Cairo / Nile Delta + Riyadh / Dubai Gulf
+  addCityGlow(0.585, 0.34, 38, 'rgba(0, 240, 255, 0.75)', 42);
+  addCityGlow(0.585, 0.34, 18, 'rgba(255, 224, 130, 0.95)', 24);
+  addCityGlow(0.635, 0.365, 34, 'rgba(255, 210, 115, 0.72)', 36);
+  // Europe, Asia, Americas subtle warm city lights
+  addCityGlow(0.52, 0.24, 34, 'rgba(255, 200, 120, 0.45)', 30);
+  addCityGlow(0.75, 0.32, 36, 'rgba(255, 200, 120, 0.38)', 28);
+  addCityGlow(0.24, 0.29, 34, 'rgba(255, 200, 120, 0.42)', 28);
+  addCityGlow(0.31, 0.58, 26, 'rgba(255, 200, 120, 0.34)', 18);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function createCloudsTexture() {
   const c = document.createElement('canvas');
   c.width = 512;
-  c.height = 320;
+  c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, 512, 256);
+  for (let i = 0; i < 160; i++) {
+    const x = Math.random() * 512;
+    const y = 24 + Math.random() * 208;
+    const rx = 18 + Math.random() * 52;
+    const ry = 6 + Math.random() * 14;
+    const g = ctx.createRadialGradient(x, y, 2, x, y, rx);
+    g.addColorStop(0, 'rgba(215, 242, 255, 0.22)');
+    g.addColorStop(1, 'rgba(215, 242, 255, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function createDoorSignTexture(titleAr, titleEn, accentHex, lang = 'ar') {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 112;
   const ctx = c.getContext('2d');
 
-  // Deep obsidian store UI
-  const bg = ctx.createLinearGradient(0, 0, 512, 320);
-  bg.addColorStop(0, '#071422');
-  bg.addColorStop(1, '#040912');
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, 512, 320);
+  ctx.fillStyle = '#090f1a';
+  ctx.fillRect(0, 0, 512, 112);
+  ctx.strokeStyle = accentHex;
+  ctx.lineWidth = 4;
+  ctx.strokeRect(4, 4, 504, 104);
 
-  // Top browser nav bar
-  ctx.fillStyle = 'rgba(255,255,255,0.06)';
-  ctx.fillRect(0, 0, 512, 34);
-  ['#ff5f56', '#ffbd2e', '#27c93f'].forEach((col, i) => {
-    ctx.fillStyle = col;
-    ctx.beginPath();
-    ctx.arc(20 + i * 18, 17, 5, 0, Math.PI * 2);
-    ctx.fill();
-  });
-  ctx.fillStyle = '#00f0ff';
-  ctx.font = 'bold 13px monospace';
-  ctx.fillText('AMIR // LIVE STOREFRONT', 90, 21);
-
-  // Hero store card left
-  ctx.fillStyle = 'rgba(0,240,255,0.12)';
-  ctx.strokeStyle = 'rgba(0,240,255,0.55)';
-  ctx.lineWidth = 2;
-  ctx.fillRect(26, 56, 235, 170);
-  ctx.strokeRect(26, 56, 235, 170);
+  // Inner soft glow bar
+  const g = ctx.createLinearGradient(0, 0, 512, 0);
+  g.addColorStop(0, 'rgba(0,0,0,0)');
+  g.addColorStop(0.5, `${accentHex}38`);
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(6, 6, 500, 100);
 
   ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 24px sans-serif';
-  ctx.fillText('NOIR OUD', 44, 102);
-  ctx.fillStyle = '#e8cfa0';
-  ctx.font = 'bold 15px monospace';
-  ctx.fillText('2,850 EGP • 100ML', 44, 134);
-
-  // CTA pill inside laptop screen
-  ctx.fillStyle = '#00f0ff';
-  ctx.fillRect(44, 162, 165, 38);
-  ctx.fillStyle = '#030812';
-  ctx.font = 'bold 14px sans-serif';
-  ctx.fillText('ORDER WHATSAPP ->', 56, 186);
-
-  // Right product visual card
-  const prodGrad = ctx.createRadialGradient(380, 145, 12, 380, 145, 95);
-  prodGrad.addColorStop(0, '#e8cfa0');
-  prodGrad.addColorStop(0.5, '#6b4d23');
-  prodGrad.addColorStop(1, '#121826');
-  ctx.fillStyle = prodGrad;
-  ctx.fillRect(282, 56, 204, 170);
-  ctx.strokeStyle = 'rgba(232,207,160,0.65)';
-  ctx.strokeRect(282, 56, 204, 170);
-
-  // Bottom KPI strip
-  ctx.fillStyle = 'rgba(255,255,255,0.06)';
-  ctx.fillRect(26, 244, 460, 52);
-  ctx.fillStyle = '#34d399';
-  ctx.font = 'bold 18px monospace';
-  ctx.fillText('+340% CONVERSION   |   24/7 LIVE CHECKOUT', 42, 276);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = lang === 'ar' ? '800 38px Cairo, sans-serif' : '800 32px Syne, sans-serif';
+  ctx.fillText(lang === 'ar' ? titleAr : titleEn, 256, 58);
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -71,47 +186,49 @@ function createLaptopScreenTexture() {
   return tex;
 }
 
-function createReelScreenTexture() {
+function createBookCoverTexture() {
   const c = document.createElement('canvas');
-  c.width = 270;
-  c.height = 480;
+  c.width = 512;
+  c.height = 640;
   const ctx = c.getContext('2d');
 
-  const bg = ctx.createLinearGradient(0, 0, 270, 480);
-  bg.addColorStop(0, '#141a29');
-  bg.addColorStop(0.5, '#090d16');
-  bg.addColorStop(1, '#1d150c');
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, 270, 480);
+  const g = ctx.createLinearGradient(0, 0, 512, 640);
+  g.addColorStop(0, '#131b2c');
+  g.addColorStop(1, '#070a12');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 512, 640);
 
-  // Glowing golden/cyan center flare
-  const rad = ctx.createRadialGradient(135, 220, 15, 135, 220, 150);
-  rad.addColorStop(0, 'rgba(0, 240, 255, 0.48)');
-  rad.addColorStop(0.55, 'rgba(232, 207, 160, 0.22)');
-  rad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-  ctx.fillStyle = rad;
-  ctx.fillRect(0, 0, 270, 480);
+  // Gold foil double border
+  ctx.strokeStyle = '#e6c88a';
+  ctx.lineWidth = 5;
+  ctx.strokeRect(24, 24, 464, 592);
+  ctx.strokeStyle = 'rgba(0, 240, 255, 0.55)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(38, 38, 436, 564);
 
-  // Top badge
-  ctx.fillStyle = 'rgba(0,240,255,0.2)';
-  ctx.fillRect(24, 28, 128, 28);
+  // Emblem diamond
+  ctx.strokeStyle = '#00f0ff';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(256, 150);
+  ctx.lineTo(316, 210);
+  ctx.lineTo(256, 270);
+  ctx.lineTo(196, 210);
+  ctx.closePath();
+  ctx.stroke();
+
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'center';
+  ctx.font = '800 58px Syne, sans-serif';
+  ctx.fillText('AMIR', 256, 360);
+
+  ctx.fillStyle = '#e6c88a';
+  ctx.font = '700 22px monospace';
+  ctx.fillText('DIGITAL STUDIO BOOK', 256, 412);
+
   ctx.fillStyle = '#00f0ff';
-  ctx.font = 'bold 13px monospace';
-  ctx.fillText('REELS • 9:16', 38, 47);
-
-  // Bottom bar UI
-  ctx.fillStyle = 'rgba(255,255,255,0.88)';
-  ctx.font = 'bold 20px sans-serif';
-  ctx.fillText('BRAND AD', 24, 396);
-  ctx.fillStyle = '#e8cfa0';
-  ctx.font = 'bold 14px monospace';
-  ctx.fillText('SCROLL-STOPPING', 24, 424);
-
-  // Progress bar at bottom
-  ctx.fillStyle = 'rgba(255,255,255,0.18)';
-  ctx.fillRect(24, 448, 222, 5);
-  ctx.fillStyle = '#00f0ff';
-  ctx.fillRect(24, 448, 154, 5);
+  ctx.font = '700 26px Cairo, sans-serif';
+  ctx.fillText('دليل الاستوديو والتواصل', 256, 488);
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -119,47 +236,66 @@ function createReelScreenTexture() {
   return tex;
 }
 
-function createBokehTexture() {
-  const size = 64;
+function createStarTexture() {
   const c = document.createElement('canvas');
-  c.width = size;
-  c.height = size;
+  c.width = 64;
+  c.height = 64;
   const ctx = c.getContext('2d');
   const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
   g.addColorStop(0, 'rgba(255,255,255,1)');
-  g.addColorStop(0.35, 'rgba(255,255,255,0.55)');
+  g.addColorStop(0.35, 'rgba(180,235,255,0.55)');
   g.addColorStop(1, 'rgba(255,255,255,0)');
   ctx.fillStyle = g;
-  ctx.fillRect(0, 0, size, size);
+  ctx.fillRect(0, 0, 64, 64);
   const tex = new THREE.CanvasTexture(c);
   tex.needsUpdate = true;
   return tex;
 }
 
-// 4 completely distinct atmospheric backdrop gradients matching each chapter
-const SCENE_BACKDROPS = [
-  // 0: Hero — Deep Midnight Velvet Blue-Obsidian
-  { top: '#081226', bottom: '#03050a', accent: '#00f0ff' },
-  // 1: Sales Engine — Rich Deep Royal Teal-Navy (inspired by high-contrast diorama)
-  { top: '#071f33', bottom: '#020810', accent: '#00f0ff' },
-  // 2: 4 Studio Doors — Architectural Warm Dark Slate & Obsidian
-  { top: '#181e2c', bottom: '#090b10', accent: '#e8cfa0' },
-  // 3: iPhone Finale — Warm Executive Charcoal & Champagne Amber
-  { top: '#1c1512', bottom: '#080707', accent: '#22c55e' },
-];
+function clamp01(v) {
+  return Math.max(0, Math.min(1, v));
+}
 
-export default function Scene3D({ activeScene = 0, lang = 'ar' }) {
+function smoothstep(edge0, edge1, x) {
+  const t = clamp01((x - edge0) / (edge1 - edge0));
+  return t * t * (3 - 2 * t);
+}
+
+/**
+ * Continuous One-Take 3D Journey Engine:
+ * - 0.00 -> 0.22: Space + Glowing Night Planet Earth (Egypt/Gulf beacon)
+ * - 0.22 -> 0.38: Camera physically dives INTO Earth -> Volumetric Cloud Wash -> Emerges inside AMIR Studio HQ
+ * - 0.38 -> 0.62: Inside AMIR Studio HQ: 3 Monumental Illuminated Doors (with overhead signs + Raycaster click) + 3D Studio Book on Foreground Desk
+ * - 0.62 -> 0.74: Camera arcs down directly over the 3D Desk Book as the hardcover hinges open live!
+ * - 0.74 -> 1.00: Warm luminous chamber framing the Open Interactive 3D Book Spread & Page Flip
+ */
+export default function Scene3D({ scrollRef, lang = 'ar', openDoorId = null }) {
   const canvasRef = useRef(null);
-  const activeSceneRef = useRef(activeScene);
+  const cloudVeilRef = useRef(null);
   const langRef = useRef(lang);
-
-  useEffect(() => {
-    activeSceneRef.current = activeScene;
-  }, [activeScene]);
+  const openDoorRef = useRef(openDoorId);
+  const doorSignMatsRef = useRef([]);
 
   useEffect(() => {
     langRef.current = lang;
+    // Update the 3 overhead 3D door signs immediately when switching AR <-> EN
+    const defs = [
+      ['المواقع والمتاجر وQR', 'WEBSITES & QR', '#00f0ff'],
+      ['إعلانات الموشن', 'MOTION ADS', '#e8cfa0'],
+      ['الفيديو والبودكاست', 'VIDEO & PODCAST', '#34d399'],
+    ];
+    doorSignMatsRef.current.forEach((mat, i) => {
+      if (!mat) return;
+      const prev = mat.map;
+      mat.map = createDoorSignTexture(defs[i][0], defs[i][1], defs[i][2], lang);
+      mat.needsUpdate = true;
+      prev?.dispose?.();
+    });
   }, [lang]);
+
+  useEffect(() => {
+    openDoorRef.current = openDoorId;
+  }, [openDoorId]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -171,12 +307,12 @@ export default function Scene3D({ activeScene = 0, lang = 'ar' }) {
     const scene = new THREE.Scene();
 
     const camera = new THREE.PerspectiveCamera(
-      42,
+      45,
       window.innerWidth / window.innerHeight,
       0.1,
-      100
+      160
     );
-    camera.position.set(0, 0.2, 10);
+    camera.position.set(0, 0.2, isMobile ? 10.6 : 8.6);
 
     const renderer = new THREE.WebGLRenderer({
       canvas,
@@ -187,7 +323,7 @@ export default function Scene3D({ activeScene = 0, lang = 'ar' }) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.16;
 
     const disposables = [];
     const track = (x) => {
@@ -195,607 +331,494 @@ export default function Scene3D({ activeScene = 0, lang = 'ar' }) {
       return x;
     };
 
-    // Rich 3-Point Studio Lighting Rig (shifts color temperature smoothly per chapter)
-    const hemiLight = new THREE.HemisphereLight(0xaad4ff, 0x101828, 0.95);
-    const keyLight = new THREE.DirectionalLight(0xfff6e8, 1.85);
-    keyLight.position.set(6, 11, 9);
-    const rimLight = new THREE.DirectionalLight(0x00f0ff, 1.45);
-    rimLight.position.set(-8, 4, -6);
-    const accentSpot = new THREE.PointLight(0x00f0ff, 3.2, 28);
-    accentSpot.position.set(0, 4.5, 4);
-    scene.add(hemiLight, keyLight, rimLight, accentSpot);
-
-    // High-Craft PBR Materials (Solid glossy/metallic studio look, NOT wireframe junk!)
-    const matTitanium = track(
-      new THREE.MeshStandardMaterial({
-        color: 0x1e2636,
-        metalness: 0.85,
-        roughness: 0.24,
-      })
-    );
-    const matDarkMarble = track(
-      new THREE.MeshStandardMaterial({
-        color: 0x101521,
-        metalness: 0.35,
-        roughness: 0.32,
-      })
-    );
-    const matChampagneGold = track(
-      new THREE.MeshStandardMaterial({
-        color: 0xe6c88a,
-        metalness: 0.92,
-        roughness: 0.18,
-      })
-    );
-    const matPolishedCyan = track(
-      new THREE.MeshStandardMaterial({
-        color: 0x00e5ff,
-        emissive: 0x00b8d4,
-        emissiveIntensity: 0.65,
-        metalness: 0.4,
-        roughness: 0.16,
-      })
-    );
-    const matSapphireGlass = track(
-      new THREE.MeshPhysicalMaterial({
-        color: 0x1ea8ff,
-        emissive: 0x053860,
-        emissiveIntensity: 0.45,
-        metalness: 0.15,
-        roughness: 0.08,
-        clearcoat: 1.0,
-        clearcoatRoughness: 0.08,
-      })
-    );
-    const matEmeraldCore = track(
-      new THREE.MeshStandardMaterial({
-        color: 0x22c55e,
-        emissive: 0x16a34a,
-        emissiveIntensity: 0.72,
-        metalness: 0.3,
-        roughness: 0.18,
-      })
-    );
-    const matPedestalTop = track(
-      new THREE.MeshStandardMaterial({
-        color: 0x0d1a2a,
-        metalness: 0.62,
-        roughness: 0.28,
-      })
-    );
-
-    const laptopScreenTex = track(createLaptopScreenTexture());
-    const reelScreenTex = track(createReelScreenTexture());
-    const matLaptopScreen = track(
-      new THREE.MeshBasicMaterial({ map: laptopScreenTex })
-    );
-    const matReelScreen = track(
-      new THREE.MeshBasicMaterial({ map: reelScreenTex })
-    );
-
-    const ringSegs = isMobile ? 64 : 112;
+    // Rich 3-point + interior studio lighting
+    const hemi = new THREE.HemisphereLight(0xbbe0ff, 0x0b1020, 0.95);
+    const sunKey = new THREE.DirectionalLight(0xfff5e4, 1.9);
+    sunKey.position.set(8, 10, 10);
+    const cyanRim = new THREE.DirectionalLight(0x00f0ff, 1.35);
+    cyanRim.position.set(-8, 4, -5);
+    const deskSpot = new THREE.PointLight(0xe8cfa0, 2.8, 18);
+    deskSpot.position.set(0, 3.2, 2.2);
+    scene.add(hemi, sunKey, cyanRim, deskSpot);
 
     // =========================================================================
-    // WORLD 0: HERO AMBIENT CHAMBER — CLEAN FLOATING STUDIO ARCS BEHIND LANYARD
+    // ACT 1: SPACE & PLANET EARTH (0.00 -> 0.36)
     // =========================================================================
-    const world0 = new THREE.Group();
-    scene.add(world0);
+    const spaceGroup = new THREE.Group();
+    scene.add(spaceGroup);
 
-    const heroHalo1 = new THREE.Mesh(
-      track(new THREE.TorusGeometry(3.4, 0.024, 14, ringSegs)),
-      matPolishedCyan
-    );
-    heroHalo1.rotation.set(Math.PI * 0.35, Math.PI * 0.2, 0);
-    const heroHalo2 = new THREE.Mesh(
-      track(new THREE.TorusGeometry(4.3, 0.018, 14, ringSegs)),
-      matChampagneGold
-    );
-    heroHalo2.rotation.set(-Math.PI * 0.24, Math.PI * 0.45, 0);
-    const heroHalo3 = new THREE.Mesh(
-      track(new THREE.TorusGeometry(5.1, 0.014, 12, ringSegs, Math.PI * 1.15)),
+    const earthGroup = new THREE.Group();
+    spaceGroup.add(earthGroup);
+
+    const earthTex = track(createNightEarthTexture());
+    const cloudsTex = track(createCloudsTexture());
+    const earthSegs = isMobile ? 40 : 64;
+
+    const earthMesh = new THREE.Mesh(
+      track(new THREE.SphereGeometry(2.35, earthSegs, earthSegs)),
       track(
-        new THREE.MeshBasicMaterial({
-          color: 0xffffff,
-          transparent: true,
-          opacity: 0.28,
-        })
-      )
-    );
-    heroHalo3.rotation.set(Math.PI * 0.14, -Math.PI * 0.3, 0);
-    world0.add(heroHalo1, heroHalo2, heroHalo3);
-
-    // =========================================================================
-    // WORLD 1: 3D SALES ENGINE DIORAMA — 4 SOLID SCULPTED OBJECTS ON PEDESTAL
-    // =========================================================================
-    const world1 = new THREE.Group();
-    world1.visible = false;
-    scene.add(world1);
-
-    // Sleek Architectural Isometric Pedestal (solid brushed navy/titanium)
-    const basePlinthGeo = track(new THREE.CylinderGeometry(4.65, 4.95, 0.42, 6));
-    const basePlinth = new THREE.Mesh(basePlinthGeo, matPedestalTop);
-    basePlinth.position.y = -1.35;
-    world1.add(basePlinth);
-
-    const baseRimRing = new THREE.Mesh(
-      track(new THREE.TorusGeometry(4.78, 0.036, 12, ringSegs)),
-      matPolishedCyan
-    );
-    baseRimRing.rotation.x = Math.PI * 0.5;
-    baseRimRing.position.y = -1.16;
-    const baseGoldRing = new THREE.Mesh(
-      track(new THREE.TorusGeometry(5.28, 0.02, 10, ringSegs)),
-      matChampagneGold
-    );
-    baseGoldRing.rotation.x = Math.PI * 0.5;
-    baseGoldRing.position.y = -1.32;
-    world1.add(baseRimRing, baseGoldRing);
-
-    // Central Studio Hub Core in middle of pedestal
-    const hubDisk = new THREE.Mesh(
-      track(new THREE.CylinderGeometry(0.95, 1.15, 0.28, 32)),
-      matTitanium
-    );
-    hubDisk.position.y = -1.04;
-    const hubRing = new THREE.Mesh(
-      track(new THREE.TorusGeometry(1.06, 0.025, 10, 48)),
-      matChampagneGold
-    );
-    hubRing.rotation.x = Math.PI * 0.5;
-    hubRing.position.y = -0.9;
-    world1.add(hubDisk, hubRing);
-
-    // 4 Sculpted Stations arranged cleanly in an isometric diamond/arc so ALL 4 are 100% readable
-    const stationCoords = [
-      new THREE.Vector3(-2.85, -0.92, 0.95),  // 01: Brand Diamond Crystal
-      new THREE.Vector3(-0.98, -0.92, -1.35), // 02: Open 3D Studio Laptop
-      new THREE.Vector3(1.45, -0.92, -1.15),  // 03: Vertical Reels + 3D Play
-      new THREE.Vector3(2.85, -0.92, 1.15),   // 04: 24/7 AI Core + WhatsApp Ring
-    ];
-
-    const salesNodes = [];
-    const padCylinderGeo = track(new THREE.CylinderGeometry(0.84, 0.94, 0.18, 28));
-    const padHaloGeo = track(new THREE.TorusGeometry(0.9, 0.028, 10, 48));
-
-    // --- SHAPE 1: Polished Faceted Sapphire/Gold Brand Diamond ---
-    const obj0 = new THREE.Group();
-    obj0.position.y = 1.05;
-    const diamondBody = new THREE.Mesh(
-      track(new THREE.OctahedronGeometry(0.74, 0)),
-      matSapphireGlass
-    );
-    diamondBody.scale.set(0.9, 1.28, 0.9);
-    const diamondCollar = new THREE.Mesh(
-      track(new THREE.TorusGeometry(0.98, 0.026, 12, 48)),
-      matChampagneGold
-    );
-    diamondCollar.rotation.set(Math.PI * 0.36, 0.25, 0);
-    obj0.add(diamondBody, diamondCollar);
-
-    // --- SHAPE 2: Realistic Solid 3D Open Studio Laptop with Live Painted Storefront ---
-    const obj1 = new THREE.Group();
-    obj1.position.y = 0.72;
-    const lapBase = new THREE.Mesh(
-      track(new THREE.BoxGeometry(1.56, 0.08, 1.02)),
-      matTitanium
-    );
-    const lapKeyboard = new THREE.Mesh(
-      track(new THREE.BoxGeometry(1.3, 0.02, 0.56)),
-      matDarkMarble
-    );
-    lapKeyboard.position.set(0, 0.048, -0.02);
-    const lapTrackpad = new THREE.Mesh(
-      track(new THREE.BoxGeometry(0.42, 0.015, 0.26)),
-      matPolishedCyan
-    );
-    lapTrackpad.position.set(0, 0.045, 0.34);
-
-    const lidGroup = new THREE.Group();
-    lidGroup.position.set(0, 0.04, -0.49);
-    lidGroup.rotation.x = -0.22;
-    const lidBack = new THREE.Mesh(
-      track(new THREE.BoxGeometry(1.56, 0.98, 0.055)),
-      matTitanium
-    );
-    lidBack.position.set(0, 0.49, 0);
-    const lidScreen = new THREE.Mesh(
-      track(new THREE.PlaneGeometry(1.44, 0.88)),
-      matLaptopScreen
-    );
-    lidScreen.position.set(0, 0.49, 0.032);
-    lidGroup.add(lidBack, lidScreen);
-    obj1.add(lapBase, lapKeyboard, lapTrackpad, lidGroup);
-
-    // --- SHAPE 3: Solid Vertical 9:16 Reels Screen + Extruded 3D Play Prism + Studio Lights ---
-    const obj2 = new THREE.Group();
-    obj2.position.y = 1.02;
-    const reelBody = new THREE.Mesh(
-      track(new THREE.BoxGeometry(0.88, 1.5, 0.1)),
-      matTitanium
-    );
-    const reelFace = new THREE.Mesh(
-      track(new THREE.PlaneGeometry(0.78, 1.38)),
-      matReelScreen
-    );
-    reelFace.position.z = 0.055;
-
-    const playShape = new THREE.Shape();
-    playShape.moveTo(-0.2, -0.24);
-    playShape.lineTo(0.28, 0);
-    playShape.lineTo(-0.2, 0.24);
-    playShape.closePath();
-    const playGeo = track(
-      new THREE.ExtrudeGeometry(playShape, {
-        depth: 0.14,
-        bevelEnabled: true,
-        bevelThickness: 0.03,
-        bevelSize: 0.03,
-        bevelSegments: 2,
-      })
-    );
-    playGeo.center();
-    const playPrism = new THREE.Mesh(playGeo, matPolishedCyan);
-    playPrism.position.set(0.02, 0.02, 0.26);
-
-    const lightBarGeo = track(new THREE.CylinderGeometry(0.035, 0.035, 1.24, 12));
-    const barL = new THREE.Mesh(lightBarGeo, matPolishedCyan);
-    barL.position.set(-0.62, 0, -0.05);
-    const barR = new THREE.Mesh(lightBarGeo, matChampagneGold);
-    barR.position.set(0.62, 0, -0.05);
-    obj2.add(reelBody, reelFace, playPrism, barL, barR);
-
-    // --- SHAPE 4: Polished AI Core Sphere + Gyroscopic Chrome/Emerald Signal Rings ---
-    const obj3 = new THREE.Group();
-    obj3.position.y = 1.02;
-    const aiCoreSphere = new THREE.Mesh(
-      track(new THREE.IcosahedronGeometry(0.48, 2)),
-      matSapphireGlass
-    );
-    const aiRingA = new THREE.Mesh(
-      track(new THREE.TorusGeometry(0.76, 0.035, 14, 48)),
-      matPolishedCyan
-    );
-    aiRingA.rotation.x = Math.PI * 0.4;
-    const aiRingB = new THREE.Mesh(
-      track(new THREE.TorusGeometry(0.96, 0.028, 14, 48)),
-      matEmeraldCore
-    );
-    aiRingB.rotation.y = Math.PI * 0.35;
-    const aiBeacon = new THREE.Mesh(
-      track(new THREE.SphereGeometry(0.14, 16, 16)),
-      matEmeraldCore
-    );
-    aiBeacon.position.set(0, 1.05, 0);
-    obj3.add(aiCoreSphere, aiRingA, aiRingB, aiBeacon);
-
-    const sculptedObjs = [obj0, obj1, obj2, obj3];
-    stationCoords.forEach((pt, idx) => {
-      const wrap = new THREE.Group();
-      wrap.position.copy(pt);
-      const pad = new THREE.Mesh(padCylinderGeo, matTitanium);
-      const haloMat = track(
         new THREE.MeshStandardMaterial({
-          color: idx === 3 ? 0x22c55e : 0x00f0ff,
-          emissive: idx === 3 ? 0x16a34a : 0x00d4ff,
-          emissiveIntensity: 0.45,
-          metalness: 0.4,
-          roughness: 0.2,
-        })
-      );
-      const halo = new THREE.Mesh(padHaloGeo, haloMat);
-      halo.rotation.x = Math.PI * 0.5;
-      halo.position.y = 0.09;
-      wrap.add(pad, halo, sculptedObjs[idx]);
-      world1.add(wrap);
-      salesNodes.push({
-        wrap,
-        obj: sculptedObjs[idx],
-        baseY: sculptedObjs[idx].position.y,
-        haloMat,
-      });
-    });
-
-    // Smooth Glowing Conduit Tube & Travelling 3D Light Sphere connecting 1 -> 2 -> 3 -> 4
-    const tubePts = [
-      new THREE.Vector3(-2.85, -0.82, 0.95),
-      new THREE.Vector3(-1.95, -0.68, -0.25),
-      new THREE.Vector3(-0.98, -0.82, -1.35),
-      new THREE.Vector3(0.24, -0.66, -1.55),
-      new THREE.Vector3(1.45, -0.82, -1.15),
-      new THREE.Vector3(2.25, -0.68, 0.0),
-      new THREE.Vector3(2.85, -0.82, 1.15),
-    ];
-    const salesCurve = new THREE.CatmullRomCurve3(tubePts);
-    const salesTube = new THREE.Mesh(
-      track(new THREE.TubeGeometry(salesCurve, 80, 0.055, 10, false)),
-      matPolishedCyan
-    );
-    world1.add(salesTube);
-
-    const pulseSphere = new THREE.Mesh(
-      track(new THREE.SphereGeometry(0.2, 20, 20)),
-      track(
-        new THREE.MeshBasicMaterial({
-          color: 0xffffff,
+          map: earthTex,
+          metalness: 0.22,
+          roughness: 0.65,
+          emissive: new THREE.Color(0x081e36),
+          emissiveMap: earthTex,
+          emissiveIntensity: 0.9,
         })
       )
     );
-    const pulseOuter = new THREE.Mesh(
-      track(new THREE.SphereGeometry(0.38, 20, 20)),
+    earthGroup.add(earthMesh);
+
+    // Drifting translucent cloud layer
+    const cloudMesh = new THREE.Mesh(
+      track(new THREE.SphereGeometry(2.4, earthSegs, earthSegs)),
+      track(
+        new THREE.MeshBasicMaterial({
+          map: cloudsTex,
+          transparent: true,
+          opacity: 0.72,
+          depthWrite: false,
+        })
+      )
+    );
+    earthGroup.add(cloudMesh);
+
+    // Shimmering Atmospheric Fresnel Halo around Planet Earth
+    const atmoMat = track(
+      new THREE.ShaderMaterial({
+        vertexShader: `
+          varying vec3 vNormal;
+          varying vec3 vViewPos;
+          void main() {
+            vNormal = normalize(normalMatrix * normal);
+            vec4 mv = modelViewMatrix * vec4(position, 1.0);
+            vViewPos = -mv.xyz;
+            gl_Position = projectionMatrix * mv;
+          }
+        `,
+        fragmentShader: `
+          varying vec3 vNormal;
+          varying vec3 vViewPos;
+          void main() {
+            float ndotv = max(dot(normalize(vNormal), normalize(vViewPos)), 0.0);
+            float rim = pow(1.0 - ndotv, 3.4);
+            gl_FragColor = vec4(vec3(0.0, 0.88, 1.0), rim * 0.88);
+          }
+        `,
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        side: THREE.BackSide,
+        depthWrite: false,
+      })
+    );
+    const atmoMesh = new THREE.Mesh(
+      track(new THREE.SphereGeometry(2.62, earthSegs, earthSegs)),
+      atmoMat
+    );
+    earthGroup.add(atmoMesh);
+
+    // Orbital telemetry ring + Cairo/Egypt pulsing pin beacon on Earth's front face
+    const orbitRing = new THREE.Mesh(
+      track(new THREE.TorusGeometry(3.05, 0.015, 10, isMobile ? 64 : 112)),
       track(
         new THREE.MeshBasicMaterial({
           color: 0x00f0ff,
           transparent: true,
-          opacity: 0.45,
+          opacity: 0.34,
           blending: THREE.AdditiveBlending,
         })
       )
     );
-    const energyOrb = new THREE.Group();
-    energyOrb.add(pulseSphere, pulseOuter);
-    world1.add(energyOrb);
+    orbitRing.rotation.set(Math.PI * 0.42, 0.2, 0);
+    earthGroup.add(orbitRing);
 
-    // =========================================================================
-    // WORLD 2: 4 MONUMENTAL SOLID 3D ARCHITECTURAL DOORS (CLICKABLE VIA RAYCAST)
-    // =========================================================================
-    const world2 = new THREE.Group();
-    world2.visible = false;
-    scene.add(world2);
-
-    // Sleek glossy obsidian gallery floor slab under the 4 doors
-    const galleryFloor = new THREE.Mesh(
-      track(new THREE.BoxGeometry(15.5, 0.24, 5.2)),
-      matDarkMarble
+    // Pulsing Cairo HQ Target Beacon pinned on Earth surface
+    const beaconRing = new THREE.Mesh(
+      track(new THREE.RingGeometry(0.08, 0.14, 24)),
+      track(
+        new THREE.MeshBasicMaterial({
+          color: 0x00f0ff,
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: 0.9,
+          blending: THREE.AdditiveBlending,
+        })
+      )
     );
-    galleryFloor.position.set(0, -1.96, 0.2);
-    world2.add(galleryFloor);
+    beaconRing.position.set(0.35, 0.68, 2.26);
+    beaconRing.lookAt(0.7, 1.36, 4.52);
+    earthGroup.add(beaconRing);
 
-    const doorSpecs = [
-      { id: 'websites', x: -4.15, z: 0.85, rotY: 0.24, hex: 0x00f0ff },
-      { id: 'qr', x: -1.4, z: -0.3, rotY: 0.08, hex: 0xdfa15e },
-      { id: 'motion', x: 1.4, z: -0.3, rotY: -0.08, hex: 0xe8cfa0 },
-      { id: 'podcast', x: 4.15, z: 0.85, rotY: -0.24, hex: 0x34d399 },
+    // Deep Space Starfield
+    const starTex = track(createStarTexture());
+    const starCount = isMobile ? 350 : 850;
+    const starPos = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
+      starPos[i * 3] = (Math.random() - 0.5) * 34;
+      starPos[i * 3 + 1] = (Math.random() - 0.5) * 22;
+      starPos[i * 3 + 2] = -2 - Math.random() * 24;
+    }
+    const starGeo = track(new THREE.BufferGeometry());
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+    const starField = new THREE.Points(
+      starGeo,
+      track(
+        new THREE.PointsMaterial({
+          size: 0.16,
+          map: starTex,
+          color: 0xdff6ff,
+          transparent: true,
+          opacity: 0.85,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+        })
+      )
+    );
+    spaceGroup.add(starField);
+
+    // =========================================================================
+    // ACT 2 & 3: AMIR STUDIO HQ INTERIOR — 3 DOORS + FOREGROUND DESK & 3D BOOK
+    // =========================================================================
+    const hqGroup = new THREE.Group();
+    hqGroup.visible = false;
+    scene.add(hqGroup);
+
+    const matObsidianWall = track(
+      new THREE.MeshStandardMaterial({
+        color: 0x0c1220,
+        metalness: 0.45,
+        roughness: 0.36,
+      })
+    );
+    const matMarbleFloor = track(
+      new THREE.MeshStandardMaterial({
+        color: 0x090e18,
+        metalness: 0.72,
+        roughness: 0.18,
+      })
+    );
+    const matTitanium = track(
+      new THREE.MeshStandardMaterial({
+        color: 0x1d2638,
+        metalness: 0.86,
+        roughness: 0.24,
+      })
+    );
+    const matGold = track(
+      new THREE.MeshStandardMaterial({
+        color: 0xe6c88a,
+        metalness: 0.92,
+        roughness: 0.2,
+      })
+    );
+    const matCyanBeam = track(
+      new THREE.MeshBasicMaterial({
+        color: 0x00f0ff,
+        transparent: true,
+        opacity: 0.85,
+      })
+    );
+
+    // Architectural Studio Hall Floor, Back Wall & Side Framing Columns
+    const floor = new THREE.Mesh(
+      track(new THREE.PlaneGeometry(24, 18)),
+      matMarbleFloor
+    );
+    floor.rotation.x = -Math.PI * 0.5;
+    floor.position.set(0, -1.85, 0);
+    hqGroup.add(floor);
+
+    const backWall = new THREE.Mesh(
+      track(new THREE.BoxGeometry(20, 7.6, 0.3)),
+      matObsidianWall
+    );
+    backWall.position.set(0, 1.9, -4.6);
+    hqGroup.add(backWall);
+
+    // Architectural ceiling light strip
+    const ceilingLight = new THREE.Mesh(
+      track(new THREE.BoxGeometry(11.5, 0.08, 0.18)),
+      matCyanBeam
+    );
+    ceilingLight.position.set(0, 4.35, -2.8);
+    hqGroup.add(ceilingLight);
+
+    // Decorative glowing floor runner strips leading to the 3 doors
+    [-3.45, 0, 3.45].forEach((rx) => {
+      const strip = new THREE.Mesh(
+        track(new THREE.PlaneGeometry(0.06, 5.4)),
+        track(
+          new THREE.MeshBasicMaterial({
+            color: rx === 0 ? 0xe8cfa0 : rx < 0 ? 0x00f0ff : 0x34d399,
+            transparent: true,
+            opacity: 0.4,
+          })
+        )
+      );
+      strip.rotation.x = -Math.PI * 0.5;
+      strip.position.set(rx, -1.83, -1.4);
+      hqGroup.add(strip);
+    });
+
+    // --- THE 3 MONUMENTAL STUDIO DOORS (with Overhead Signs & Swinging Panels!) ---
+    const doorConfigs = [
+      {
+        id: 'websites',
+        x: -3.45,
+        hex: 0x00f0ff,
+        cssHex: '#00f0ff',
+        ar: 'المواقع والمتاجر وQR',
+        en: 'WEBSITES & QR',
+      },
+      {
+        id: 'motion',
+        x: 0.0,
+        hex: 0xe8cfa0,
+        cssHex: '#e8cfa0',
+        ar: 'إعلانات الموشن',
+        en: 'MOTION ADS',
+      },
+      {
+        id: 'podcast',
+        x: 3.45,
+        hex: 0x34d399,
+        cssHex: '#34d399',
+        ar: 'الفيديو والبودكاست',
+        en: 'VIDEO & PODCAST',
+      },
     ];
 
-    const doorObjects = [];
-    const raycastTargets = [];
+    const hqDoors = [];
+    const doorClickTargets = [];
+    doorSignMatsRef.current = [];
 
-    const sidePillarGeo = track(new THREE.BoxGeometry(0.24, 3.65, 0.34));
-    const topLintelGeo = track(new THREE.BoxGeometry(2.28, 0.24, 0.38));
-    const doorStepGeo = track(new THREE.BoxGeometry(2.38, 0.16, 0.72));
-    const innerPortalGeo = track(new THREE.PlaneGeometry(1.78, 3.36));
+    const frameSideGeo = track(new THREE.BoxGeometry(0.24, 3.7, 0.34));
+    const frameTopGeo = track(new THREE.BoxGeometry(2.58, 0.24, 0.38));
+    const leafGeo = track(new THREE.BoxGeometry(2.04, 3.48, 0.12));
+    const signGeo = track(new THREE.PlaneGeometry(2.52, 0.56));
 
-    doorSpecs.forEach((d, idx) => {
-      const dGroup = new THREE.Group();
-      dGroup.position.set(d.x, 0.0, d.z);
-      dGroup.rotation.y = d.rotY;
+    doorConfigs.forEach((cfg) => {
+      const dWrap = new THREE.Group();
+      dWrap.position.set(cfg.x, 0.0, -4.15);
 
       const accentMat = track(
         new THREE.MeshStandardMaterial({
-          color: d.hex,
-          emissive: d.hex,
-          emissiveIntensity: 0.75,
-          metalness: 0.35,
-          roughness: 0.18,
-        })
-      );
-      const portalSurfaceMat = track(
-        new THREE.MeshBasicMaterial({
-          color: d.hex,
-          transparent: true,
-          opacity: 0.15,
-          side: THREE.DoubleSide,
+          color: cfg.hex,
+          emissive: cfg.hex,
+          emissiveIntensity: 0.78,
+          metalness: 0.4,
+          roughness: 0.2,
         })
       );
 
-      // Solid Titanium Architectural Frame
-      const pL = new THREE.Mesh(sidePillarGeo, matTitanium);
-      pL.position.set(-1.02, 0, 0);
-      const pR = new THREE.Mesh(sidePillarGeo, matTitanium);
-      pR.position.set(1.02, 0, 0);
-      const topBar = new THREE.Mesh(topLintelGeo, matTitanium);
-      topBar.position.set(0, 1.88, 0);
-      const step = new THREE.Mesh(doorStepGeo, matTitanium);
-      step.position.set(0, -1.8, 0.12);
+      // Door Arch Frame
+      const leftP = new THREE.Mesh(frameSideGeo, matTitanium);
+      leftP.position.set(-1.16, 0, 0);
+      const rightP = new THREE.Mesh(frameSideGeo, matTitanium);
+      rightP.position.set(1.16, 0, 0);
+      const topBar = new THREE.Mesh(frameTopGeo, matTitanium);
+      topBar.position.set(0, 1.94, 0);
 
-      // Luminous Inner Light Strip Frame
-      const stripVGeo = track(new THREE.BoxGeometry(0.045, 3.4, 0.045));
-      const stripHGeo = track(new THREE.BoxGeometry(1.86, 0.045, 0.045));
-      const sL = new THREE.Mesh(stripVGeo, accentMat);
-      sL.position.set(-0.9, 0, 0.16);
-      const sR = new THREE.Mesh(stripVGeo, accentMat);
-      sR.position.set(0.9, 0, 0.16);
-      const sT = new THREE.Mesh(stripHGeo, accentMat);
-      sT.position.set(0, 1.72, 0.16);
+      // Luminous inner glow behind the swinging door
+      const innerPortalGlow = new THREE.Mesh(
+        track(new THREE.PlaneGeometry(2.06, 3.48)),
+        track(
+          new THREE.MeshBasicMaterial({
+            color: cfg.hex,
+            transparent: true,
+            opacity: 0.26,
+          })
+        )
+      );
+      innerPortalGlow.position.set(0, 0, -0.08);
 
-      // Clickable inner glowing portal pane
-      const portalPane = new THREE.Mesh(innerPortalGeo, portalSurfaceMat);
-      portalPane.position.z = -0.02;
-      portalPane.userData = { doorId: d.id };
-      raycastTargets.push(portalPane);
+      // Swinging 3D Door Leaf pivoted cleanly on its left hinge
+      const hingePivot = new THREE.Group();
+      hingePivot.position.set(-1.02, 0, 0.02);
 
-      // Sculpted Solid 3D Emblem Inside Each Doorway
-      const emblem = new THREE.Group();
-      emblem.position.set(0, 0.1, 0.35);
+      const doorLeaf = new THREE.Mesh(leafGeo, matTitanium);
+      doorLeaf.position.set(1.02, 0, 0);
+      doorLeaf.userData = { doorId: cfg.id };
+      doorClickTargets.push(doorLeaf);
 
-      if (idx === 0) {
-        // Door 1: Websites -> Layered Glossy 3D Browser Panels
-        const b1 = new THREE.Mesh(track(new THREE.BoxGeometry(1.05, 0.72, 0.06)), matTitanium);
-        const b1Face = new THREE.Mesh(track(new THREE.PlaneGeometry(0.96, 0.62)), matLaptopScreen);
-        b1Face.position.z = 0.036;
-        const bFrame = new THREE.Mesh(track(new THREE.BoxGeometry(1.09, 0.76, 0.03)), accentMat);
-        bFrame.position.z = -0.02;
-        emblem.add(b1, b1Face, bFrame);
-      } else if (idx === 1) {
-        // Door 2: QR Menus -> 3D Sculpted QR Matrix Standee Blocks
-        const qGeo = track(new THREE.BoxGeometry(0.22, 0.22, 0.22));
-        const qCoords = [
-          [-0.32, 0.32], [0, 0.32], [0.32, 0.32],
-          [-0.32, 0], [0.32, 0],
-          [-0.32, -0.32], [0, -0.32], [0.32, -0.32],
-        ];
-        qCoords.forEach(([qx, qy]) => {
-          const m = new THREE.Mesh(qGeo, accentMat);
-          m.position.set(qx, qy, 0);
-          emblem.add(m);
-        });
-      } else if (idx === 2) {
-        // Door 3: Motion Commercials -> 3D Glossy Play Prism inside Ring
-        const pM = new THREE.Mesh(playGeo, accentMat);
-        pM.scale.setScalar(1.35);
-        const pR = new THREE.Mesh(
-          track(new THREE.TorusGeometry(0.64, 0.04, 12, 48)),
-          matChampagneGold
-        );
-        emblem.add(pM, pR);
-      } else {
-        // Door 4: Video & Podcast -> 3D Studio Mic Capsule + Soundwave Bars
-        const micBody = new THREE.Mesh(
-          track(new THREE.CapsuleGeometry(0.22, 0.42, 8, 16)),
-          matTitanium
-        );
-        const micBand = new THREE.Mesh(
-          track(new THREE.TorusGeometry(0.25, 0.03, 10, 32)),
-          accentMat
-        );
-        micBand.rotation.x = Math.PI * 0.5;
-        const waveGeo = track(new THREE.BoxGeometry(0.08, 0.58, 0.08));
-        [-0.48, 0.48].forEach((wx) => {
-          const w = new THREE.Mesh(waveGeo, accentMat);
-          w.position.set(wx, 0, 0);
-          emblem.add(w);
-        });
-        emblem.add(micBody, micBand);
-      }
+      // Trim rim + metallic handle on door leaf
+      const trimVGeo = track(new THREE.BoxGeometry(0.04, 3.22, 0.15));
+      const trimL = new THREE.Mesh(trimVGeo, accentMat);
+      trimL.position.set(0.14, 0, 0);
+      const trimR = new THREE.Mesh(trimVGeo, accentMat);
+      trimR.position.set(1.9, 0, 0);
+      const handle = new THREE.Mesh(
+        track(new THREE.BoxGeometry(0.06, 0.54, 0.14)),
+        matGold
+      );
+      handle.position.set(1.76, -0.1, 0.11);
 
-      dGroup.add(pL, pR, topBar, step, sL, sR, sT, portalPane, emblem);
-      world2.add(dGroup);
+      hingePivot.add(doorLeaf, trimL, trimR, handle);
 
-      doorObjects.push({
-        id: d.id,
-        group: dGroup,
-        emblem,
+      // Overhead Illuminated Sign Box right above each door!
+      const signTex = track(
+        createDoorSignTexture(cfg.ar, cfg.en, cfg.cssHex, langRef.current)
+      );
+      const signMat = track(new THREE.MeshBasicMaterial({ map: signTex }));
+      doorSignMatsRef.current.push(signMat);
+
+      const signBack = new THREE.Mesh(
+        track(new THREE.BoxGeometry(2.6, 0.62, 0.12)),
+        matTitanium
+      );
+      signBack.position.set(0, 2.52, 0.08);
+      const signFace = new THREE.Mesh(signGeo, signMat);
+      signFace.position.set(0, 2.52, 0.15);
+      signFace.userData = { doorId: cfg.id };
+      doorClickTargets.push(signFace);
+
+      dWrap.add(leftP, rightP, topBar, innerPortalGlow, hingePivot, signBack, signFace);
+      hqGroup.add(dWrap);
+
+      hqDoors.push({
+        id: cfg.id,
+        hingePivot,
         accentMat,
-        portalSurfaceMat,
-        baseZ: d.z,
-        x: d.x,
+        innerPortalGlow,
+        x: cfg.x,
       });
     });
 
-    // =========================================================================
-    // WORLD 3: FINALE CHAMBER — WARM LUXURY HALO SPOTLIGHT BEHIND 3D IPHONE
-    // =========================================================================
-    const world3 = new THREE.Group();
-    world3.visible = false;
-    scene.add(world3);
+    // --- FOREGROUND EXECUTIVE DESK + THE 3D STUDIO BOOK (VISIBLE IN HQ!) ---
+    const deskGroup = new THREE.Group();
+    deskGroup.position.set(0, -1.85, 1.55);
+    hqGroup.add(deskGroup);
 
-    const finHalo1 = new THREE.Mesh(
-      track(new THREE.TorusGeometry(3.6, 0.028, 14, ringSegs)),
-      matChampagneGold
+    // Sleek dark obsidian executive desk
+    const deskTop = new THREE.Mesh(
+      track(new THREE.BoxGeometry(3.8, 0.14, 1.95)),
+      matTitanium
     );
-    const finHalo2 = new THREE.Mesh(
-      track(new THREE.TorusGeometry(4.3, 0.02, 12, ringSegs)),
-      matEmeraldCore
+    deskTop.position.set(0, 1.02, 0);
+    const deskGoldEdge = new THREE.Mesh(
+      track(new THREE.BoxGeometry(3.84, 0.03, 1.99)),
+      matGold
     );
-    finHalo2.rotation.y = 0.25;
-    world3.add(finHalo1, finHalo2);
+    deskGoldEdge.position.set(0, 1.08, 0);
+    const deskBase = new THREE.Mesh(
+      track(new THREE.BoxGeometry(2.9, 0.98, 1.35)),
+      matObsidianWall
+    );
+    deskBase.position.set(0, 0.49, 0);
+    deskGroup.add(deskTop, deskGoldEdge, deskBase);
 
-    // Subtle floating ambient dust motes shared smoothly across worlds
-    const bokehTex = track(createBokehTexture());
-    const dustCount = isMobile ? 160 : 340;
-    const dustPos = new Float32Array(dustCount * 3);
-    for (let i = 0; i < dustCount; i++) {
-      dustPos[i * 3] = (Math.random() - 0.5) * 18;
-      dustPos[i * 3 + 1] = (Math.random() - 0.5) * 11;
-      dustPos[i * 3 + 2] = (Math.random() - 0.5) * 12 - 2;
-    }
-    const dustGeo = track(new THREE.BufferGeometry());
-    dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
-    const dustMat = track(
-      new THREE.PointsMaterial({
-        size: 0.13,
-        map: bokehTex,
-        color: 0xdceeff,
-        transparent: true,
-        opacity: 0.42,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
+    // THE 3D STUDIO BOOK sitting prominently on top of the desk!
+    const bookGroup = new THREE.Group();
+    bookGroup.position.set(0, 1.16, 0.05);
+    deskGroup.add(bookGroup);
+
+    const bookCoverTex = track(createBookCoverTexture());
+    const matBookCover = track(
+      new THREE.MeshStandardMaterial({
+        map: bookCoverTex,
+        metalness: 0.35,
+        roughness: 0.4,
       })
     );
-    const dustField = new THREE.Points(dustGeo, dustMat);
-    scene.add(dustField);
+    const matPages = track(
+      new THREE.MeshStandardMaterial({
+        color: 0xf4ecd8,
+        emissive: 0x352c1b,
+        emissiveIntensity: 0.25,
+        roughness: 0.8,
+      })
+    );
+
+    // Book Back Cover + Page Block
+    const backCover = new THREE.Mesh(
+      track(new THREE.BoxGeometry(1.18, 0.04, 1.48)),
+      matTitanium
+    );
+    const pageBlock = new THREE.Mesh(
+      track(new THREE.BoxGeometry(1.12, 0.11, 1.42)),
+      matPages
+    );
+    pageBlock.position.y = 0.075;
+
+    // Hinged Front Cover Pivot (on the right spine for Arabic, opens smoothly as camera dives in!)
+    const coverPivot = new THREE.Group();
+    coverPivot.position.set(0.58, 0.135, 0);
+    const frontCover = new THREE.Mesh(
+      track(new THREE.BoxGeometry(1.18, 0.045, 1.48)),
+      matBookCover
+    );
+    frontCover.position.set(-0.58, 0, 0);
+    coverPivot.add(frontCover);
+
+    // Soft glowing light beacon around the book on the desk so viewer notices it immediately
+    const bookGlowRing = new THREE.Mesh(
+      track(new THREE.RingGeometry(0.86, 0.94, 48)),
+      track(
+        new THREE.MeshBasicMaterial({
+          color: 0xe8cfa0,
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: 0.55,
+          blending: THREE.AdditiveBlending,
+        })
+      )
+    );
+    bookGlowRing.rotation.x = -Math.PI * 0.5;
+    bookGlowRing.position.y = -0.02;
+
+    bookGroup.add(backCover, pageBlock, coverPivot, bookGlowRing);
 
     // =========================================================================
-    // INTERACTIVE EVENTS, RAYCASTER & SMOOTH PER-WORLD CAMERA + TRANSITIONS
+    // INTERACTION: RAYCASTER ON 3 DOORS + HOVER EVENTS + CONTINUOUS CAMERA RAIL
     // =========================================================================
-    const worlds = [world0, world1, world2, world3];
-    const worldScales = [1, 0.001, 0.001, 0.001];
-
-    const state = {
-      salesStep: 0,
-      salesCompleted: false,
-      orbT: 0,
-      targetOrbT: 0,
-      hoveredDoor: null,
-      openedDoor: null,
-    };
-
     const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
     const raycaster = new THREE.Raycaster();
-    const pointerNdc = new THREE.Vector2();
+    const pointer = new THREE.Vector2();
+    let hoveredDoorId = null;
 
     const onMouseMove = (e) => {
       mouse.tx = (e.clientX / window.innerWidth - 0.5) * 2;
       mouse.ty = -(e.clientY / window.innerHeight - 0.5) * 2;
 
-      if (activeSceneRef.current === 2 && !state.openedDoor) {
-        pointerNdc.set(
+      const sp = scrollRef?.current ?? 0;
+      if (sp > 0.34 && sp < 0.65 && !openDoorRef.current) {
+        pointer.set(
           (e.clientX / window.innerWidth) * 2 - 1,
           -(e.clientY / window.innerHeight) * 2 + 1
         );
-        raycaster.setFromCamera(pointerNdc, camera);
-        const hits = raycaster.intersectObjects(raycastTargets, false);
-        const hitDoor = hits[0]?.object?.userData?.doorId ?? null;
-        if (hitDoor !== state.hoveredDoor) {
-          state.hoveredDoor = hitDoor;
+        raycaster.setFromCamera(pointer, camera);
+        const hits = raycaster.intersectObjects(doorClickTargets, false);
+        const hitId = hits[0]?.object?.userData?.doorId ?? null;
+        if (hitId !== hoveredDoorId) {
+          hoveredDoorId = hitId;
           window.dispatchEvent(
-            new CustomEvent('amir:door-hover-3d', { detail: { id: hitDoor } })
+            new CustomEvent('amir:hq-door-hover', { detail: { id: hitId } })
           );
         }
       }
     };
 
-    const onPointerClick = (e) => {
-      if (activeSceneRef.current !== 2 || state.openedDoor) return;
+    const onClick = (e) => {
+      const sp = scrollRef?.current ?? 0;
+      if (sp <= 0.34 || sp >= 0.65 || openDoorRef.current) return;
       if (e.target.closest('button, a, .portal-modal-sheet, .sales-chat')) return;
-      pointerNdc.set(
+
+      pointer.set(
         (e.clientX / window.innerWidth) * 2 - 1,
         -(e.clientY / window.innerHeight) * 2 + 1
       );
-      raycaster.setFromCamera(pointerNdc, camera);
-      const hits = raycaster.intersectObjects(raycastTargets, false);
-      const hitDoor = hits[0]?.object?.userData?.doorId ?? null;
-      if (hitDoor) {
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(doorClickTargets, false);
+      const hitId = hits[0]?.object?.userData?.doorId ?? null;
+      if (hitId) {
         window.dispatchEvent(
-          new CustomEvent('amir:door-select-3d', { detail: { id: hitDoor } })
+          new CustomEvent('amir:hq-door-select', { detail: { id: hitId } })
         );
       }
     };
 
-    const onSalesStage = (e) => {
-      const d = e.detail || {};
-      const step = Math.max(0, Math.min(3, d.step ?? 0));
-      state.salesStep = step;
-      state.salesCompleted = Boolean(d.completed);
-      state.targetOrbT = step / 3;
-    };
-
-    const onDoorHover = (e) => {
-      state.hoveredDoor = e.detail?.id ?? null;
-    };
-
-    const onDoorOpen = (e) => {
-      state.openedDoor = e.detail?.id ?? null;
+    const onUiDoorHover = (e) => {
+      hoveredDoorId = e.detail?.id ?? null;
     };
 
     const onResize = () => {
@@ -805,19 +828,15 @@ export default function Scene3D({ activeScene = 0, lang = 'ar' }) {
     };
 
     window.addEventListener('mousemove', onMouseMove, { passive: true });
-    window.addEventListener('click', onPointerClick);
-    window.addEventListener('amir:sales-stage', onSalesStage);
-    window.addEventListener('amir:door-hover', onDoorHover);
-    window.addEventListener('amir:door-open', onDoorOpen);
+    window.addEventListener('click', onClick);
+    window.addEventListener('amir:ui-door-hover', onUiDoorHover);
     window.addEventListener('resize', onResize);
 
-    // Camera target vectors per chapter
-    const targetCamPos = new THREE.Vector3(0, 0.2, 10);
-    const targetLookAt = new THREE.Vector3(0, 0, 0);
-    const currentLookAt = new THREE.Vector3(0, 0, 0);
-    const orbVec = new THREE.Vector3();
-    const targetRimColor = new THREE.Color('#00f0ff');
+    const smoothLookAt = new THREE.Vector3(0, 0, 0);
+    const goalCam = new THREE.Vector3(0, 0.2, 8.6);
+    const goalLook = new THREE.Vector3(0, 0, 0);
 
+    let smoothSp = 0;
     const clock = new THREE.Clock();
     let raf = 0;
 
@@ -830,122 +849,119 @@ export default function Scene3D({ activeScene = 0, lang = 'ar' }) {
 
       clock.getDelta();
       const t = clock.getElapsedTime();
-      const idx = activeSceneRef.current;
+      const narrow = window.innerWidth < 960;
       const isAr = langRef.current === 'ar';
-      const narrow = window.innerWidth < 1040;
 
       mouse.x += (mouse.tx - mouse.x) * 0.055;
       mouse.y += (mouse.ty - mouse.y) * 0.055;
 
-      // Snappy isolated 3D world transitions (zero lingering meshes between scenes)
-      for (let i = 0; i < worlds.length; i++) {
-        const goal = i === idx ? 1 : 0;
-        worldScales[i] += (goal - worldScales[i]) * 0.22;
-        const s = worldScales[i];
-        if (s < 0.08) {
-          worlds[i].visible = false;
-        } else {
-          worlds[i].visible = true;
-          const eased = 0.86 + s * 0.14;
-          worlds[i].scale.setScalar(eased);
-          worlds[i].position.y = (1 - s) * -1.2;
-        }
+      const rawSp = clamp01(scrollRef?.current ?? 0);
+      smoothSp += (rawSp - smoothSp) * 0.095;
+      const sp = smoothSp;
+
+      // ---------------------------------------------------------------------
+      // SEAMLESS ATMOSPHERIC CLOUD WASH BETWEEN SPACE (0.28) AND STUDIO HQ (0.37)
+      // ---------------------------------------------------------------------
+      const cloudIn = smoothstep(0.24, 0.325, sp);
+      const cloudOut = 1 - smoothstep(0.325, 0.41, sp);
+      const cloudAlpha = Math.max(0, Math.min(0.95, cloudIn * cloudOut * 1.15));
+      if (cloudVeilRef.current) {
+        cloudVeilRef.current.style.opacity = cloudAlpha.toFixed(3);
       }
 
-      // Smooth light mood transition
-      targetRimColor.set(SCENE_BACKDROPS[idx]?.accent || '#00f0ff');
-      rimLight.color.lerp(targetRimColor, 0.06);
-      accentSpot.color.lerp(targetRimColor, 0.06);
+      // ---------------------------------------------------------------------
+      // ACT 1: SPACE & PLANET EARTH -> CONTINUOUS DIVE INTO CAIRO BEACON
+      // ---------------------------------------------------------------------
+      const inSpace = sp < 0.345;
+      spaceGroup.visible = inSpace;
+      hqGroup.visible = !inSpace;
 
-      // Per-world choreography & camera framing
-      if (idx === 0) {
-        // World 0: Hero subtle ambient rings behind the Lanyard side
-        const xShift = narrow ? 0 : isAr ? -2.4 : 2.4;
-        world0.position.x += (xShift - world0.position.x) * 0.08;
-        heroHalo1.rotation.z = t * 0.18;
-        heroHalo2.rotation.z = -t * 0.12;
-        heroHalo3.rotation.z = t * 0.24;
+      if (inSpace) {
+        const diveT = smoothstep(0.14, 0.335, sp);
 
-        targetCamPos.set(mouse.x * 0.45, 0.25 + mouse.y * 0.3, narrow ? 11.2 : 9.4);
-        targetLookAt.set(0, 0.1, 0);
-      } else if (idx === 1) {
-        // World 1: 3D Sales Engine Diorama — cleanly separated from side card with generous breathing room
-        const stageShiftX = narrow ? 0 : isAr ? -3.15 : 3.15;
-        world1.position.x += (stageShiftX - world1.position.x) * 0.1;
-        world1.rotation.y = Math.sin(t * 0.28) * 0.07 + mouse.x * 0.07;
+        // Earth shifts from slight side offset to dead-center as you dive straight in!
+        const baseEarthX = narrow ? 0 : isAr ? -1.45 : 1.45;
+        earthGroup.position.x = baseEarthX * (1 - diveT);
+        earthGroup.position.y = (narrow ? 0.3 : 0.05) * (1 - diveT) - diveT * 0.45;
 
-        baseRimRing.rotation.z = t * 0.14;
-        baseGoldRing.rotation.z = -t * 0.09;
+        // Spin gently in space, then align Cairo beacon cleanly toward camera during dive
+        const idleRotY = -0.35 + t * 0.08;
+        const diveRotY = -0.18;
+        earthGroup.rotation.y = idleRotY * (1 - diveT) + diveRotY * diveT;
+        earthGroup.rotation.x = 0.14 * (1 - diveT) + 0.22 * diveT;
+        cloudMesh.rotation.y = t * 0.03;
+        orbitRing.rotation.z = t * 0.14;
+        beaconRing.scale.setScalar(1 + Math.sin(t * 4.2) * 0.28);
+        starField.rotation.y = t * 0.01;
 
-        state.orbT += (state.targetOrbT - state.orbT) * 0.085;
-        salesCurve.getPointAt(Math.max(0, Math.min(1, state.orbT)), orbVec);
-        energyOrb.position.copy(orbVec);
-        energyOrb.scale.setScalar(1 + Math.sin(t * 7) * 0.15);
-
-        diamondBody.rotation.y = t * 0.75;
-        diamondCollar.rotation.z = t * 0.55;
-        obj1.rotation.y = Math.sin(t * 0.8) * 0.24;
-        playPrism.rotation.y = Math.sin(t * 1.4) * 0.34;
-        aiRingA.rotation.z = t * 0.9;
-        aiRingB.rotation.z = -t * 0.75;
-        aiBeacon.scale.setScalar(1 + Math.sin(t * 4) * 0.16);
-
-        salesNodes.forEach((n, ni) => {
-          const isCur = ni === state.salesStep;
-          const isLit = ni <= state.salesStep;
-          const goalY = n.baseY + (isCur ? 0.45 : 0) + Math.sin(t * 1.6 + ni) * 0.07;
-          const goalS = isCur ? 1.15 : 0.95;
-          n.obj.position.y += (goalY - n.obj.position.y) * 0.1;
-          n.obj.scale.setScalar(n.obj.scale.x + (goalS - n.obj.scale.x) * 0.1);
-          n.haloMat.emissiveIntensity += ((isCur ? 1.5 : isLit ? 0.75 : 0.2) - n.haloMat.emissiveIntensity) * 0.1;
-        });
-
-        targetCamPos.set(mouse.x * 0.45, narrow ? 5.1 : 4.55 + mouse.y * 0.32, narrow ? 13.6 : 12.6);
-        targetLookAt.set(0, -0.35, 0);
-      } else if (idx === 2) {
-        // World 2: 4 Monumental 3D Doors centered cleanly in upper-middle viewport
-        let biasX = 0;
-        let zoomZ = 0;
-        doorObjects.forEach((dm, di) => {
-          const isHov = state.hoveredDoor === dm.id;
-          const isOpen = state.openedDoor === dm.id;
-          const goalZ = dm.baseZ + (isOpen ? 1.4 : isHov ? 0.65 : 0);
-          dm.group.position.z += (goalZ - dm.group.position.z) * 0.11;
-          dm.emblem.rotation.y = t * (isHov || isOpen ? 1.5 : 0.5) + di;
-          dm.emblem.position.y = 0.1 + Math.sin(t * 1.8 + di) * 0.1;
-          dm.portalSurfaceMat.opacity += ((isHov || isOpen ? 0.34 : 0.13) - dm.portalSurfaceMat.opacity) * 0.1;
-          dm.accentMat.emissiveIntensity += ((isHov || isOpen ? 1.6 : 0.7) - dm.accentMat.emissiveIntensity) * 0.1;
-          if (isOpen) {
-            biasX = dm.x * 0.48;
-            zoomZ = -3.4;
-          } else if (isHov) {
-            biasX = dm.x * 0.2;
-            zoomZ = -0.9;
-          }
-        });
-
-        targetCamPos.set(
-          biasX + mouse.x * 0.45,
-          0.45 + mouse.y * 0.28,
-          (narrow ? 14.5 : 11.8) + zoomZ
+        // Camera physically flies straight INTO Planet Earth!
+        const startZ = narrow ? 10.6 : 8.5;
+        const endZ = 2.45;
+        goalCam.set(
+          mouse.x * 0.45 * (1 - diveT),
+          0.25 * (1 - diveT) + diveT * 0.5 + mouse.y * 0.3 * (1 - diveT),
+          startZ + (endZ - startZ) * diveT
         );
-        targetLookAt.set(biasX * 0.4, -0.1, 0);
+        goalLook.set(earthGroup.position.x * 0.35, earthGroup.position.y + diveT * 0.45, 0);
       } else {
-        // World 3: Finale Halos positioned cleanly behind the 3D iPhone side
-        const phoneSideX = narrow ? 0 : isAr ? -2.6 : 2.6;
-        world3.position.x += (phoneSideX - world3.position.x) * 0.08;
-        finHalo1.rotation.z = t * 0.14;
-        finHalo2.rotation.z = -t * 0.2;
+        // -------------------------------------------------------------------
+        // ACT 2: INSIDE AMIR STUDIO HQ (0.345 -> 0.62)
+        // ACT 3: DIVE STRAIGHT DOWN ONTO DESK BOOK & OPEN COVER (0.62 -> 1.00)
+        // -------------------------------------------------------------------
+        const arriveT = smoothstep(0.345, 0.45, sp);
+        const bookDiveT = smoothstep(0.58, 0.72, sp);
 
-        targetCamPos.set(mouse.x * 0.4, 0.2 + mouse.y * 0.25, narrow ? 11.4 : 9.6);
-        targetLookAt.set(0, 0, 0);
+        // Animate the 3 Doors (hover glow + physical 3D hinge swing when hovered/opened!)
+        let doorFocusX = 0;
+        hqDoors.forEach((d) => {
+          const isHov = hoveredDoorId === d.id;
+          const isOpen = openDoorRef.current === d.id;
+          const targetRot = isOpen ? -1.18 : isHov ? -0.38 : 0;
+          d.hingePivot.rotation.y += (targetRot - d.hingePivot.rotation.y) * 0.12;
+          d.accentMat.emissiveIntensity += ((isHov || isOpen ? 1.65 : 0.78) - d.accentMat.emissiveIntensity) * 0.12;
+          d.innerPortalGlow.material.opacity += ((isHov || isOpen ? 0.65 : 0.22) - d.innerPortalGlow.material.opacity) * 0.12;
+          if (isOpen) doorFocusX = d.x * 0.38;
+          else if (isHov) doorFocusX = d.x * 0.16;
+        });
+
+        // Animate 3D Desk Book Glow + Hinged Front Cover Opening Live!
+        bookGlowRing.scale.setScalar(1 + Math.sin(t * 2.8) * 0.08);
+        const coverOpenAngle = smoothstep(0.62, 0.72, sp) * Math.PI * 0.88;
+        coverPivot.rotation.z = -coverOpenAngle;
+
+        // Smooth camera flight:
+        // 1) Glide in through the HQ lobby (z: 10.6 -> 7.6) showing ALL 3 Doors + Desk Book in foreground
+        // 2) Pitch & dive directly down over the 3D Desk Book (z: 7.6 -> 2.85, y: 1.35 -> 2.15)
+        const hqCamZ = (narrow ? 10.6 : 7.8) + (1 - arriveT) * 2.6;
+        const hqCamY = 1.32 + (1 - arriveT) * 1.1;
+
+        const bookCamZ = 2.75;
+        const bookCamY = 2.05;
+
+        const camX =
+          (doorFocusX + mouse.x * (narrow ? 0.18 : 0.55)) * (1 - bookDiveT) +
+          mouse.x * 0.15 * bookDiveT;
+        const camY = hqCamY * (1 - bookDiveT) + bookCamY * bookDiveT + mouse.y * 0.25 * (1 - bookDiveT);
+        const camZ = hqCamZ * (1 - bookDiveT) + bookCamZ * bookDiveT;
+
+        goalCam.set(camX, camY, camZ);
+
+        // Look straight at the 3 Doors + Desk Book in HQ, then smoothly pitch down directly into the Book!
+        const hqLookY = 0.45;
+        const hqLookZ = -2.8;
+        const bookLookY = -0.62;
+        const bookLookZ = 1.55;
+
+        goalLook.set(
+          doorFocusX * 0.45 * (1 - bookDiveT),
+          hqLookY * (1 - bookDiveT) + bookLookY * bookDiveT,
+          hqLookZ * (1 - bookDiveT) + bookLookZ * bookDiveT
+        );
       }
 
-      dustField.rotation.y = t * 0.02 + mouse.x * 0.04;
-
-      camera.position.lerp(targetCamPos, 0.08);
-      currentLookAt.lerp(targetLookAt, 0.085);
-      camera.lookAt(currentLookAt);
+      camera.position.lerp(goalCam, 0.12);
+      smoothLookAt.lerp(goalLook, 0.12);
+      camera.lookAt(smoothLookAt);
 
       renderer.render(scene, camera);
     };
@@ -959,33 +975,18 @@ export default function Scene3D({ activeScene = 0, lang = 'ar' }) {
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener('mousemove', onMouseMove);
-      window.removeEventListener('click', onPointerClick);
-      window.removeEventListener('amir:sales-stage', onSalesStage);
-      window.removeEventListener('amir:door-hover', onDoorHover);
-      window.removeEventListener('amir:door-open', onDoorOpen);
+      window.removeEventListener('click', onClick);
+      window.removeEventListener('amir:ui-door-hover', onUiDoorHover);
       window.removeEventListener('resize', onResize);
       disposables.forEach((d) => d.dispose?.());
       renderer.dispose();
     };
   }, []);
 
-  const mood = SCENE_BACKDROPS[activeScene] || SCENE_BACKDROPS[0];
-
   return (
-    <div
-      className="stage-backdrop-mount"
-      style={{
-        background: `radial-gradient(circle at 50% 35%, ${mood.top} 0%, ${mood.bottom} 100%)`,
-      }}
-      aria-hidden="true"
-    >
-      <div
-        className="stage-mood-glow"
-        style={{
-          background: `radial-gradient(640px circle at 50% 42%, ${mood.accent}24, transparent 68%)`,
-        }}
-      />
+    <div className="cinema-stage-mount" aria-hidden="true">
       <canvas ref={canvasRef} className="scene-3d-canvas" />
+      <div ref={cloudVeilRef} className="atmosphere-cloud-veil" />
     </div>
   );
 }

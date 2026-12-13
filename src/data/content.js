@@ -1,10 +1,10 @@
 export const CONTENT = {
   en: {
     nav: {
-      hero: 'Start',
-      engine: 'Sales Stage',
-      portals: '4 Portals',
-      contact: 'Contact',
+      earth: 'Planet Earth',
+      hq: 'Studio HQ',
+      book: 'Studio Book',
+      contact: 'Direct Line',
       cta: 'Start Your Project',
     },
     hero: {
@@ -15,8 +15,8 @@ export const CONTENT = {
       subtitle:
         'AMIR Digital Studio — We define your brand, engineer luxury interactive websites, produce scroll-stopping commercials, and deploy 24/7 AI sales assistants wired to WhatsApp.',
       ctaShowreel: 'Watch 15s Showreel',
-      ctaSecondary: 'Start Your Project',
-      scrollCue: 'Scroll to enter the 3D Sales Stage ↓',
+      ctaSecondary: 'Enter Studio HQ',
+      scrollCue: 'Scroll to dive into Planet Earth ↓',
       niches: ['Perfume & Jewelry Stores', 'Dental & Aesthetic Clinics', 'PPF & Car Detailing', 'Specialty Café QR Menus'],
       ctaPrimary: 'Get a Free Concept on WhatsApp',
       founderCard: {
@@ -211,6 +211,81 @@ export const CONTENT = {
         },
       ],
     },
+    hq: {
+      tag: 'INSIDE AMIR STUDIO HQ • CAIRO',
+      title: '3 Doors to Our Craft — Tap Any Door to Step Inside',
+      desc: 'Click any 3D door directly on screen (or pick below) to inspect live sites, motion commercials, and podcast productions — or scroll down into the studio book on the desk.',
+      bookCue: 'Scroll into the Desk Book ↓',
+      doors: [
+        {
+          id: 'websites',
+          countLabel: '5 Live Sites',
+          badge: 'DOOR 01 • WEBSITES, STORES & QR',
+          title: 'Websites, Stores & QR',
+          modalDesc:
+            'Inspect 5 real live interactive websites, luxury e-commerce stores, clinics, PPF studios, and Zero-PDF café QR menus.',
+          accent: '#00F0FF',
+          accentRgb: '0, 240, 255',
+        },
+        {
+          id: 'motion',
+          countLabel: 'Showreel + 4 Ads',
+          badge: 'DOOR 02 • MOTION COMMERCIALS',
+          title: 'Motion Ads',
+          modalDesc:
+            'Watch our 15-second master showreel and vertical Reels & TikTok brand commercials engineered with custom sound design.',
+          accent: '#E2B96F',
+          accentRgb: '226, 185, 111',
+        },
+        {
+          id: 'podcast',
+          countLabel: 'Podcast & Video',
+          badge: 'DOOR 03 • STUDIO PRODUCTION',
+          title: 'Video & Podcast',
+          modalDesc:
+            'Full YouTube podcast mastering, pacing, short-form reel cuts, and studio-grade visual production.',
+          accent: '#34D399',
+          accentRgb: '52, 211, 153',
+        },
+      ],
+    },
+    book: {
+      page1Badge: 'STUDIO BOOK • PAGE 01 / 02',
+      page2Badge: 'STUDIO BOOK • PAGE 02 / 02',
+      tabPage1: 'Page 1: Our System',
+      tabPage2: 'Page 2: Live Phone',
+      page1Tag: 'CHAPTER 01 • COMPLETE BRAND SYSTEM',
+      page1Title: 'We Don’t Just Build a Website — We Build Your Sales System',
+      page1Desc:
+        'A pretty site alone doesn’t pay the bills. We connect your identity, interactive website, commercials, and 24/7 WhatsApp closer into one seamless engine.',
+      reelTag: '15S STUDIO SHOWREEL',
+      watchReelBtn: 'Play 15s Showreel with Sound',
+      flipCue: 'Scroll or tap to flip to Page 2 (Interactive Phone)',
+      page2Tag: 'CHAPTER 02 • INTERACTIVE STUDIO PHONE',
+      stats: [
+        { val: '5+', lbl: 'Live Flagship Sites' },
+        { val: '48h', lbl: 'First Visual Preview' },
+        { val: '24/7', lbl: 'AI + WhatsApp Closer' },
+      ],
+      pillars: [
+        {
+          title: 'Brand Positioning & Luxury Identity',
+          desc: 'Dark-luxury visual identity that immediately justifies premium pricing in Egypt & the Gulf.',
+        },
+        {
+          title: 'Interactive Websites, Stores & QR Menus',
+          desc: 'Fast bilingual sites packed with Scent Finders, Before/After sliders, and instant quote calculators.',
+        },
+        {
+          title: 'Scroll-Stopping Motion Commercials',
+          desc: 'Vertical Reels & TikTok brand ads with custom sound design that send buyers straight to your store.',
+        },
+        {
+          title: '24/7 AI Sales Assistant + WhatsApp',
+          desc: 'Answers pricing & delivery questions in seconds and delivers confirmed orders straight to WhatsApp.',
+        },
+      ],
+    },
     portals: {
       tag: '03 / THE 4 STUDIO PORTALS',
       title: 'Step Inside Any Door to Explore Live Work',
@@ -257,9 +332,9 @@ export const CONTENT = {
       ],
     },
     finale: {
-      tag: '04 / DIRECT LINE TO AMIR',
+      tag: 'PAGE 02 • DIRECT LINE TO AMIR',
       title: 'Pick Your Project Right Inside the Phone.',
-      sub: 'No long forms or agency waiting rooms. Tap what you want to build inside the iPhone screen and land straight in Amir’s WhatsApp.',
+      sub: 'No long forms or agency waiting rooms. Tap what you want to build inside the phone screen on this page and land straight in Amir’s WhatsApp.',
       onlineText: 'Online now • Direct reply',
       greeting: 'Hey 👋 Pick what your brand needs below and I’ll send you a free custom concept idea:',
       pickLabel: 'SELECT YOUR PROJECT:',
@@ -551,9 +626,9 @@ export const CONTENT = {
   },
   ar: {
     nav: {
-      hero: 'البداية',
-      engine: 'محطة البيع',
-      portals: 'الأبواب الـ 4',
+      earth: 'كوكب الأرض',
+      hq: 'مقر الشركة',
+      book: 'كتاب الاستوديو',
       contact: 'تواصل معنا',
       cta: 'ابدأ مشروعك',
     },
@@ -565,8 +640,8 @@ export const CONTENT = {
       subtitle:
         'استوديو AMIR الرقمي — بنعرّف براندك، نبني موقعك التفاعلي، ننتجلك إعلانات وفيديوهات تخطف العين، ونشغّلك مساعد مبيعات ذكي 24/7 مربوط مباشرة على واتساب.',
       ctaShowreel: 'شغّل الشوريل (15 ثانية)',
-      ctaSecondary: 'ابدأ مشروعك الآن',
-      scrollCue: 'مرّر لتدخل محطة المبيعات الـ 3D ↓',
+      ctaSecondary: 'ادخل مقر الشركة',
+      scrollCue: 'انزل بالسكرول عشان ندخل كوكب الأرض ↓',
       niches: ['متاجر العطور والمجوهرات', 'عيادات الأسنان والتجميل', 'مراكز السيارات PPF', 'مينيو QR للكافيهات'],
       ctaPrimary: 'اطلب تصور مجاني على واتساب',
       founderCard: {
@@ -761,6 +836,81 @@ export const CONTENT = {
         },
       ],
     },
+    hq: {
+      tag: 'داخل مقر شركة AMIR • القاهرة',
+      title: '3 أبواب لمجالاتنا — دوس على أي باب وادخل جواه',
+      desc: 'اضغط على أي باب 3D قدامك مباشرة (أو اختاره من تحت) عشان تستكشف المواقع الحية والإعلانات والبودكاست — أو انزل بالسكرول عشان ندخل جوه الكتاب اللي على المكتب.',
+      bookCue: 'انزل بالسكرول وافتح الكتاب ↓',
+      doors: [
+        {
+          id: 'websites',
+          countLabel: '5 مواقع حية',
+          badge: 'الباب 01 • المواقع والمتاجر وQR',
+          title: 'المواقع والمتاجر وQR',
+          modalDesc:
+            'جرّب 5 مواقع حية شغالة دلوقتي: متاجر عطور ومجوهرات، عيادات أسنان، مراكز PPF، ومينيو QR تفاعلي للكافيهات بدون PDF.',
+          accent: '#00F0FF',
+          accentRgb: '0, 240, 255',
+        },
+        {
+          id: 'motion',
+          countLabel: 'شوريل + 4 إعلانات',
+          badge: 'الباب 02 • إعلانات الموشن',
+          title: 'إعلانات الموشن',
+          modalDesc:
+            'شوف الشوريل الرسمي (15 ثانية) مع 4 إعلانات ريلز وتيك توك تجارية بهندسة صوتية مخصصة مصممة توقّف السكرول.',
+          accent: '#E2B96F',
+          accentRgb: '226, 185, 111',
+        },
+        {
+          id: 'podcast',
+          countLabel: 'بودكاست وإنتاج',
+          badge: 'الباب 03 • الفيديو والبودكاست',
+          title: 'الفيديو والبودكاست',
+          modalDesc:
+            'إنتاج ومونتاج كامل لحلقات البودكاست واليوتيوب وتقطيع الريلز بهندسة صوت نظيفة وتدرج لوني سينمائي.',
+          accent: '#34D399',
+          accentRgb: '52, 211, 153',
+        },
+      ],
+    },
+    book: {
+      page1Badge: 'كتاب الاستوديو • صفحة 01 / 02',
+      page2Badge: 'كتاب الاستوديو • صفحة 02 / 02',
+      tabPage1: 'الصفحة 1: نظامنا',
+      tabPage2: 'الصفحة 2: الموبايل',
+      page1Tag: 'الصفحة 01 • نظام مبيعات متكامل',
+      page1Title: 'إحنا مش بنقدملك بس موقع — إحنا بنبني لك نظام مبيعات متكامل',
+      page1Desc:
+        'الموقع لوحده مش كفاية؛ إحنا بنربطلك هوية البراند والموقع التفاعلي والإعلان اللي يجيب العميل والمساعد الذكي اللي يرد 24 ساعة في منظومة واحدة.',
+      reelTag: 'الشوريل الرسمي • 15 ثانية',
+      watchReelBtn: 'شغّل الشوريل (15 ثانية) بالصوت',
+      flipCue: 'انزل بالسكرول أو اضغط عشان تقلب للصفحة 2 (الموبايل)',
+      page2Tag: 'الصفحة 02 • الموبايل التفاعلي للتواصل',
+      stats: [
+        { val: '+5', lbl: 'مواقع حية للتجربة' },
+        { val: '48 ساعة', lbl: 'معاينة أولى لبراندك' },
+        { val: '24/7', lbl: 'رد ذكي + واتساب' },
+      ],
+      pillars: [
+        {
+          title: 'هوية البراند ومظهر الفخامة',
+          desc: 'بنبرز قيمة براندك بمظهر فاخر يخلي العميل يثق في سعرك وجودتك من أول ثانية في مصر والخليج.',
+        },
+        {
+          title: 'مواقع ومتاجر ومينيو QR تفاعلي',
+          desc: 'مواقع سريعة عربي وإنجليزي فيها حاسبة أسعار، اختبار عطر، ومقارنة قبل/بعد بدل الدردشة المملة.',
+        },
+        {
+          title: 'إعلانات موشن وفيديوهات توقّف العين',
+          desc: 'إعلانات ريلز وتيك توك بهندسة صوتية تجيبلك عملاء جاهزين يشتروا لحد باب متجرك.',
+        },
+        {
+          title: 'شات بوت ذكي 24/7 مربوط بواتساب',
+          desc: 'بيرد على كل أسئلة العميل والتوصيل والأسعار في ثواني ويبعتلك الأوردر أو الحجز جاهز على واتساب.',
+        },
+      ],
+    },
     portals: {
       tag: '03 / الأبواب الأربعة — استكشف أعمالنا',
       title: 'اختار الباب اللي يهم مشروعك وادخل جواه',
@@ -807,9 +957,9 @@ export const CONTENT = {
       ],
     },
     finale: {
-      tag: '04 / الختام — تواصل مباشر مع أمير',
-      title: 'اختار مشروعك جوه الآيفون وابعتلنا فوراً.',
-      sub: 'من غير استمارات معقدة ولا انتظار — اختار الخدمة اللي محتاجها جوه شاشة الموبايل وبضغطة واحدة رسالتك هتوصل لأمير على واتساب.',
+      tag: 'الصفحة 02 • تواصل مباشر مع أمير',
+      title: 'اختار مشروعك جوه الموبايل وابعتلنا فوراً.',
+      sub: 'من غير استمارات معقدة ولا انتظار — اختار الخدمة اللي محتاجها جوه شاشة الموبايل اللي في الصفحة دي وبضغطة واحدة رسالتك هتوصل لأمير على واتساب.',
       onlineText: 'متصل الآن • يرد مباشرة',
       greeting: 'أهلاً بيك 👋 اختار اللي براندك محتاجه تحت وهبعتلك فكرة وتصور مبدئي مجاناً:',
       pickLabel: 'اختار نوع مشروعك:',
