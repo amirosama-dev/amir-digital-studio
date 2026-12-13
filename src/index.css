@@ -83,7 +83,9 @@ body {
   opacity: 0;
   pointer-events: none;
   background:
-    radial-gradient(circle at 50% 50%, rgba(160, 238, 255, 0.88) 0%, rgba(16, 46, 78, 0.94) 55%, rgba(4, 10, 22, 0.98) 100%);
+    radial-gradient(ellipse 90% 70% at 30% 42%, rgba(255, 255, 255, 0.94) 0%, rgba(224, 240, 255, 0.72) 48%, rgba(28, 42, 62, 0.92) 100%),
+    radial-gradient(ellipse 80% 65% at 72% 58%, rgba(248, 252, 255, 0.9) 0%, rgba(196, 224, 248, 0.65) 55%, rgba(12, 18, 28, 0.95) 100%);
+  filter: blur(8px);
   will-change: opacity;
 }
 
@@ -1091,6 +1093,153 @@ body {
 .portal-podcast-cta-card {
   justify-content: center;
   background: radial-gradient(circle at 50% 0%, rgba(52, 211, 153, 0.14), rgba(10, 14, 22, 0.92));
+}
+
+/* ========================================================================= */
+/* DIEGETIC 3D BOOK CONTROLS, SHOWREEL HOTSPOT & ON-PAGE INTERACTIVE PHONE   */
+/* ========================================================================= */
+.diegetic-book-topbar {
+  position: fixed;
+  top: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  width: min(820px, calc(100% - 24px));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.diegetic-showreel-hotspot {
+  position: fixed;
+  z-index: 45;
+  cursor: pointer;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.22s ease, background 0.22s ease;
+}
+
+.diegetic-showreel-hotspot:hover {
+  border-color: rgba(0, 240, 255, 0.72);
+  background: rgba(0, 240, 255, 0.08);
+}
+
+.diegetic-play-ring {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: rgba(0, 240, 255, 0.16);
+  border: 1.5px solid rgba(0, 240, 255, 0.65);
+  color: #00f0ff;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.diegetic-showreel-hotspot:hover .diegetic-play-ring {
+  opacity: 1;
+  transform: scale(1.06);
+}
+
+.diegetic-phone-mount {
+  position: fixed;
+  z-index: 50;
+  display: flex;
+  align-items: stretch;
+  justify-content: stretch;
+  will-change: left, top, width, height, opacity;
+}
+
+.book-phone-sketch.is-diegetic {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 7px 8px;
+  border-radius: 28px;
+  background: linear-gradient(155deg, #273142 0%, #0f1522 50%, #202a3b 100%);
+  border: 1.5px solid rgba(218, 184, 118, 0.65);
+  box-shadow:
+    0 20px 44px rgba(12, 8, 4, 0.56),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 5px;
+  overflow: hidden;
+}
+
+.book-phone-sketch.is-diegetic .book-wa-feed {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 6px 7px;
+  gap: 5px;
+}
+
+.book-phone-sketch.is-diegetic .book-wa-feed::-webkit-scrollbar {
+  display: none;
+}
+
+.book-phone-sketch.is-diegetic .book-wa-head {
+  padding: 5px 8px;
+}
+
+.book-phone-sketch.is-diegetic .book-wa-id img {
+  width: 26px;
+  height: 26px;
+}
+
+.book-phone-sketch.is-diegetic .book-wa-bubble {
+  padding: 5px 8px;
+  font-size: 0.66rem;
+  line-height: 1.38;
+}
+
+.book-phone-sketch.is-diegetic .book-wa-chip {
+  padding: 3px 7px;
+  font-size: 0.61rem;
+}
+
+.book-phone-sketch.is-diegetic .book-wa-send-btn {
+  padding: 6px 10px;
+  font-size: 0.72rem;
+}
+
+.book-phone-sketch.is-diegetic .book-phone-dock {
+  padding: 4px 3px;
+}
+
+.book-phone-sketch.is-diegetic .bp-app {
+  padding: 3px 1px;
+  font-size: 0.5rem;
+}
+
+@media (max-width: 720px) {
+  .diegetic-book-topbar {
+    top: 70px;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .book-chapter-pill {
+    font-size: 0.66rem;
+    padding: 4px 10px;
+  }
+
+  .book-nav-btn {
+    font-size: 0.68rem;
+    padding: 4px 10px;
+  }
 }
 
 /* ========================================================================= */

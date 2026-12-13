@@ -12,7 +12,7 @@ import {
 import Scene3D from './components/Scene3D';
 import LanyardBadge from './components/LanyardBadge';
 import StudioPortals from './components/StudioPortals';
-import BookExperience from './components/BookExperience';
+import BookOverlay from './components/BookOverlay';
 import IncomingCallBanner from './components/IncomingCallBanner';
 import VideoModal from './components/VideoModal';
 import SalesChatbot from './components/SalesChatbot';
@@ -45,6 +45,8 @@ export default function App() {
   const [callDismissed, setCallDismissed] = useState(false);
 
   const scrollRef = useRef(0);
+  const showreelMountRef = useRef(null);
+  const phoneMountRef = useRef(null);
   const t = CONTENT[lang];
   const studioShowreel =
     t.videos.find((v) => v.id === 'studio-showreel') || t.videos[0];
@@ -112,22 +114,68 @@ export default function App() {
     scrollToRatio(targetPage === 1 ? STOPS.book2 : STOPS.book1);
   };
 
+  // Zero-re-render 60fps diegetic projection syncing Showreel Play & Interactive Phone directly onto the 3D book pages!
+  const handleBookRegions = ({ inBook, flipT, showreel, phone }) => {
+    const srEl = showreelMountRef.current;
+    if (srEl) {
+      if (inBook && showreel && showreel.width > 40 && showreel.height > 30) {
+        const srAlpha = 1 - smoothstep(0.04, 0.14, flipT);
+        srEl.style.display = 'flex';
+        srEl.style.left = `${showreel.left.toFixed(1)}px`;
+        srEl.style.top = `${showreel.top.toFixed(1)}px`;
+        srEl.style.width = `${showreel.width.toFixed(1)}px`;
+        srEl.style.height = `${showreel.height.toFixed(1)}px`;
+        srEl.style.opacity = srAlpha.toFixed(3);
+        srEl.style.pointerEvents = srAlpha > 0.3 ? 'auto' : 'none';
+      } else {
+        srEl.style.display = 'none';
+        srEl.style.pointerEvents = 'none';
+      }
+    }
+
+    const phEl = phoneMountRef.current;
+    if (phEl) {
+      if (inBook && phone && phone.width > 120 && phone.height > 180) {
+        const phAlpha = smoothstep(0.84, 0.93, flipT);
+        const vh = window.innerHeight;
+        const vw = window.innerWidth;
+        const w = Math.max(242, Math.min(340, phone.width));
+        const h = Math.max(365, Math.min(485, phone.height));
+        const cx = phone.left + phone.width * 0.5;
+        const cy = phone.top + phone.height * 0.5;
+        const clampedLeft = Math.max(12, Math.min(vw - w - 12, cx - w * 0.5));
+        const maxBottom = vh - (vw < 720 ? 84 : 96);
+        const minTop = vw < 720 ? 116 : 108;
+        const clampedTop = Math.max(minTop, Math.min(maxBottom - h, cy - h * 0.5));
+
+        phEl.style.display = 'flex';
+        phEl.style.left = `${clampedLeft.toFixed(1)}px`;
+        phEl.style.top = `${clampedTop.toFixed(1)}px`;
+        phEl.style.width = `${w.toFixed(1)}px`;
+        phEl.style.height = `${h.toFixed(1)}px`;
+        phEl.style.opacity = phAlpha.toFixed(3);
+        phEl.style.pointerEvents = phAlpha > 0.45 ? 'auto' : 'none';
+      } else {
+        phEl.style.display = 'none';
+        phEl.style.pointerEvents = 'none';
+      }
+    }
+  };
+
   // Derived continuous animation curves from scrollP (0.00 -> 1.00)
   const heroOpacity = 1 - smoothstep(0.11, 0.21, scrollP);
   const heroShiftY = -smoothstep(0.11, 0.22, scrollP) * 48;
   const heroInteractive = heroOpacity > 0.25;
 
   const hqIn = smoothstep(0.36, 0.44, scrollP);
-  const hqOut = 1 - smoothstep(0.56, 0.63, scrollP);
+  const hqOut = 1 - smoothstep(0.55, 0.62, scrollP);
   const hqOpacity = hqIn * hqOut;
   const hqInteractive = hqOpacity > 0.25;
 
-  const bookOpacity = smoothstep(0.67, 0.74, scrollP);
-  const bookScale = 0.88 + bookOpacity * 0.12;
-  const bookInteractive = bookOpacity > 0.35;
+  const inBookView = scrollP >= 0.68;
 
-  // Live continuous 3D Page Flip driven directly by scroll wheel (0.79 -> 0.91)
-  const flipProgress = smoothstep(0.79, 0.91, scrollP);
+  // Live continuous 3D Page Flip driven directly by scroll wheel (0.78 -> 0.91)
+  const flipProgress = smoothstep(0.78, 0.91, scrollP);
 
   // Incoming Call Banner appears when visitor reaches the bottom of the page
   const showIncomingCall =
@@ -151,8 +199,13 @@ export default function App() {
 
   return (
     <>
-      {/* Continuous Full-Viewport 3D Engine (Space Earth -> Dive -> HQ 3 Doors -> Desk Book) */}
-      <Scene3D scrollRef={scrollRef} lang={lang} openDoorId={openDoorId} />
+      {/* Continuous Full-Viewport 3D Engine (Real NASA Earth -> Dive -> Real HQ 3 Doors -> Real 3D Curling-Page Desk Book) */}
+      <Scene3D
+        scrollRef={scrollRef}
+        lang={lang}
+        openDoorId={openDoorId}
+        onBookRegions={handleBookRegions}
+      />
 
       {/* Minimal Floating Top Pill Navbar */}
       <header className="top-pill-nav">
@@ -375,28 +428,19 @@ export default function App() {
           </section>
         )}
 
-        {/* ACT 3 & 4: INSIDE THE 3D BOOK — PAGE 1 -> LIVE 3D FLIP -> PAGE 2 PHONE */}
-        {bookOpacity > 0.02 && (
-          <section
-            className="cinema-layer book-layer"
-            style={{
-              opacity: bookOpacity,
-              transform: `scale(${bookScale.toFixed(3)})`,
-              pointerEvents: bookInteractive ? 'auto' : 'none',
-            }}
-          >
-            <BookExperience
-              bookData={t.book}
-              finaleData={t.finale}
-              footerData={t.footer}
-              showreel={studioShowreel}
-              lang={lang}
-              flipProgress={flipProgress}
-              onManualFlip={handleManualBookFlip}
-              onWatchShowreel={(v) => setActiveVideo(v)}
-            />
-          </section>
-        )}
+        {/* ACT 3 & 4: DIEGETIC INTERACTIONS ON THE REAL 3D TURNING-PAGE BOOK (NO POPUP OVERLAY!) */}
+        <BookOverlay
+          visible={inBookView && !openDoorId && !activeVideo}
+          bookData={t.book}
+          finaleData={t.finale}
+          showreel={studioShowreel}
+          lang={lang}
+          flipProgress={flipProgress}
+          showreelMountRef={showreelMountRef}
+          phoneMountRef={phoneMountRef}
+          onManualFlip={handleManualBookFlip}
+          onWatchShowreel={(v) => setActiveVideo(v)}
+        />
       </div>
 
       {/* Continuous Scroll Spacer Driving the One-Take 3D Camera Rail */}
