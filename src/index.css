@@ -798,10 +798,10 @@ body {
 
 .hq-top-caption {
   text-align: center;
-  max-width: 720px;
-  padding: 7px 22px 9px;
-  border-radius: 18px;
-  background: rgba(6, 10, 18, 0.56);
+  max-width: 680px;
+  padding: 5px 18px 6px;
+  border-radius: 16px;
+  background: rgba(6, 10, 18, 0.58);
   border: 1px solid rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -810,15 +810,15 @@ body {
 
 .hq-title {
   font-family: var(--font-display);
-  font-size: clamp(1.18rem, 1.9vw, 1.55rem);
+  font-size: clamp(1.05rem, 1.6vw, 1.38rem);
   font-weight: 800;
-  line-height: 1.25;
+  line-height: 1.22;
   text-shadow: 0 4px 24px rgba(0, 0, 0, 0.92);
 }
 
 .hq-sub {
-  margin-top: 3px;
-  font-size: 0.8rem;
+  margin-top: 2px;
+  font-size: 0.74rem;
   color: #ccd6e6;
   text-shadow: 0 2px 14px rgba(0, 0, 0, 0.92);
 }

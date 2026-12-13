@@ -1354,11 +1354,11 @@ export default function Scene3D({
         // 1) HQ View: Auto-scales distance by aspect ratio so ALL 3 real glass doors & overhead signs
         //    fit 100% side-by-side cleanly on Desktop, Split-Pane, Tablet, AND Mobile!
         const tanHalfFov = Math.tan((22 * Math.PI) / 180);
-        const minHqDistForDoors = 9.4 / (2 * tanHalfFov * Math.max(0.42, aspect)) - 4.2;
-        const baseHqCamZ = Math.max(9.2, Math.min(18.5, minHqDistForDoors));
+        const minHqDistForDoors = 9.8 / (2 * tanHalfFov * Math.max(0.42, aspect)) - 4.2;
+        const baseHqCamZ = Math.max(10.2, Math.min(18.5, minHqDistForDoors));
         const hqCamZ = baseHqCamZ + (1 - arriveT) * 2.0;
-        const hqCamY = (isPhonePortrait ? 1.45 : 1.55) + (1 - arriveT) * 0.8;
-        const hqLookY = isPhonePortrait ? 0.25 : 0.15;
+        const hqCamY = (isPhonePortrait ? 1.5 : 1.75) + (1 - arriveT) * 0.8;
+        const hqLookY = isPhonePortrait ? 0.35 : 0.42;
         const hqLookZ = -2.4;
 
         // 2) Exact Dual Height+Width Trigonometric Book Framing:
