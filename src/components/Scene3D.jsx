@@ -323,7 +323,7 @@ export default function Scene3D({
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
+    renderer.toneMappingExposure = 1.04;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
 
     const disposables = [];
@@ -352,14 +352,14 @@ export default function Scene3D({
     };
 
     // Architectural Studio + Orbital Lighting
-    const hemi = new THREE.HemisphereLight(0xfff4e4, 0x162236, 0.95);
-    const sunKey = new THREE.DirectionalLight(0xfff6e8, 1.8);
+    const hemi = new THREE.HemisphereLight(0xfff4e4, 0x162236, 0.88);
+    const sunKey = new THREE.DirectionalLight(0xfff6e8, 1.65);
     sunKey.position.set(7, 9, 9);
-    const hqWarmMain = new THREE.PointLight(0xffebd0, 3.8, 22, 1.5);
+    const hqWarmMain = new THREE.PointLight(0xffebd0, 3.0, 22, 1.5);
     hqWarmMain.position.set(0, 3.6, 1.6);
-    const deskReadingLamp = new THREE.PointLight(0xffe6bd, 4.6, 14, 1.6);
+    const deskReadingLamp = new THREE.PointLight(0xffe6bd, 2.1, 14, 1.6);
     deskReadingLamp.position.set(0, 2.35, 1.85);
-    const cyanFill = new THREE.PointLight(0x7beeff, 1.2, 18);
+    const cyanFill = new THREE.PointLight(0x7beeff, 1.1, 18);
     cyanFill.position.set(-4.5, 2.4, -1.5);
     scene.add(hemi, sunKey, hqWarmMain, deskReadingLamp, cyanFill);
 
@@ -486,9 +486,11 @@ export default function Scene3D({
           varying vec3 vNormal;
           varying vec3 vViewPos;
           void main() {
-            float ndotv = max(dot(normalize(vNormal), normalize(vViewPos)), 0.0);
-            float rim = pow(1.0 - ndotv, 3.8);
-            gl_FragColor = vec4(vec3(0.24, 0.68, 1.0), rim * 0.78);
+            // BackSide sphere: dot(N, V) is 0 at outer silhouette edge and negative toward center.
+            // Smoothly peaks right around Earth's horizon and fades to 0.0 into deep space!
+            float ndotv = -dot(normalize(vNormal), normalize(vViewPos));
+            float rim = pow(clamp(ndotv / 0.54, 0.0, 1.0), 3.2);
+            gl_FragColor = vec4(vec3(0.24, 0.68, 1.0), rim * 0.72);
           }
         `,
         transparent: true,
@@ -1220,11 +1222,11 @@ export default function Scene3D({
         earthGroup.position.x = baseEarthX * (1 - diveT);
         earthGroup.position.y = (narrow ? 0.45 : -0.04) * (1 - diveT) - diveT * 0.15;
 
-        // Exact Cairo longitude alignment (-2.115 rad) with gentle slow orbital breathing while idle
-        const cairoRotY = -2.115;
-        const idleRotY = cairoRotY - 0.18 + Math.sin(t * 0.18) * 0.22;
+        // Exact Egypt / Nile Delta / Red Sea & Gulf alignment (-2.00 rad) with slow breathing
+        const cairoRotY = -2.02;
+        const idleRotY = cairoRotY + Math.sin(t * 0.16) * 0.16;
         earthGroup.rotation.y = idleRotY * (1 - diveT) + cairoRotY * diveT;
-        earthGroup.rotation.x = 0.34 * (1 - diveT) + 0.48 * diveT;
+        earthGroup.rotation.x = 0.38 * (1 - diveT) + 0.48 * diveT;
 
         cloudMesh.rotation.y = t * 0.018;
         beaconRing.scale.setScalar(1 + Math.sin(t * 4.2) * 0.32);

@@ -85,11 +85,11 @@ function paintArchivalPaperBase(ctx, paperImg, spineSide = 'left') {
   ctx.fillRect(spineSide === 'left' ? PAGE_W - 24 : 0, 0, 24, PAGE_H);
 
   // Delicate architectural double brass border printed on paper
-  ctx.strokeStyle = 'rgba(162, 128, 72, 0.45)';
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(128, 92, 38, 0.62)';
+  ctx.lineWidth = 2.5;
   ctx.strokeRect(52, 46, PAGE_W - 104, PAGE_H - 92);
-  ctx.strokeStyle = 'rgba(162, 128, 72, 0.18)';
-  ctx.lineWidth = 1;
+  ctx.strokeStyle = 'rgba(128, 92, 38, 0.26)';
+  ctx.lineWidth = 1.2;
   ctx.strokeRect(62, 56, PAGE_W - 124, PAGE_H - 112);
 
   ctx.restore();
@@ -214,12 +214,12 @@ export function buildPage1StoryTexture(paperImg, bookData, lang = 'ar') {
   ctx.textBaseline = 'top';
 
   // Top folio bar
-  ctx.fillStyle = '#8b6834';
+  ctx.fillStyle = '#5c3f14';
   ctx.font = isAr ? '800 25px Cairo, sans-serif' : '700 21px "JetBrains Mono", monospace';
   ctx.textAlign = isAr ? 'right' : 'left';
   ctx.fillText(bookData.page1Tag, isAr ? PAGE_W - padX : padX, 86);
 
-  ctx.fillStyle = '#0f6a7c';
+  ctx.fillStyle = '#0a4f61';
   ctx.font = '800 26px "JetBrains Mono", monospace';
   ctx.textAlign = isAr ? 'left' : 'right';
   ctx.fillText('01', isAr ? padX : PAGE_W - padX, 84);
@@ -342,12 +342,12 @@ export function buildPage1MediaTexture(paperImg, showreelImg, bookData, lang = '
   ctx.textBaseline = 'top';
 
   // Top folio bar
-  ctx.fillStyle = '#8b6834';
+  ctx.fillStyle = '#5c3f14';
   ctx.font = isAr ? '800 25px Cairo, sans-serif' : '700 21px "JetBrains Mono", monospace';
   ctx.textAlign = isAr ? 'right' : 'left';
   ctx.fillText(bookData.reelTag, isAr ? PAGE_W - padX : padX, 86);
 
-  ctx.fillStyle = '#0f6a7c';
+  ctx.fillStyle = '#0a4f61';
   ctx.font = '800 26px "JetBrains Mono", monospace';
   ctx.textAlign = isAr ? 'left' : 'right';
   ctx.fillText('15s', isAr ? padX : PAGE_W - padX, 84);
@@ -435,7 +435,7 @@ export function buildPage1MediaTexture(paperImg, showreelImg, bookData, lang = '
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#0f6a7c';
+    ctx.fillStyle = '#0a4f61';
     ctx.font = isAr ? '800 44px Cairo, sans-serif' : '800 42px "JetBrains Mono", monospace';
     ctx.fillText(st.val, bx + sW * 0.5, sy + 64);
 
@@ -502,12 +502,12 @@ export function buildPage2ClosingTexture(paperImg, finaleData, footerData, lang 
   ctx.textBaseline = 'top';
 
   // Top folio bar
-  ctx.fillStyle = '#8b6834';
+  ctx.fillStyle = '#5c3f14';
   ctx.font = isAr ? '800 25px Cairo, sans-serif' : '700 21px "JetBrains Mono", monospace';
   ctx.textAlign = isAr ? 'right' : 'left';
   ctx.fillText(finaleData.tag, isAr ? PAGE_W - padX : padX, 86);
 
-  ctx.fillStyle = '#0f6a7c';
+  ctx.fillStyle = '#0a4f61';
   ctx.font = '800 26px "JetBrains Mono", monospace';
   ctx.textAlign = isAr ? 'left' : 'right';
   ctx.fillText('02', isAr ? padX : PAGE_W - padX, 84);
@@ -553,7 +553,7 @@ export function buildPage2ClosingTexture(paperImg, finaleData, footerData, lang 
     const by = y + 52;
     ctx.beginPath();
     ctx.arc(bx, by, 28, 0, Math.PI * 2);
-    ctx.fillStyle = '#0f6a7c';
+    ctx.fillStyle = '#0a4f61';
     ctx.fill();
 
     ctx.save();
@@ -643,12 +643,12 @@ export function buildPage2PhoneUnderlayTexture(paperImg, bookData, lang = 'ar') 
   ctx.textBaseline = 'top';
 
   // Top folio bar
-  ctx.fillStyle = '#8b6834';
+  ctx.fillStyle = '#5c3f14';
   ctx.font = isAr ? '800 25px Cairo, sans-serif' : '700 21px "JetBrains Mono", monospace';
   ctx.textAlign = isAr ? 'right' : 'left';
   ctx.fillText(bookData.page2Tag, isAr ? PAGE_W - padX : padX, 86);
 
-  ctx.fillStyle = '#0f6a7c';
+  ctx.fillStyle = '#0a4f61';
   ctx.font = '800 26px "JetBrains Mono", monospace';
   ctx.textAlign = isAr ? 'left' : 'right';
   ctx.fillText('02', isAr ? padX : PAGE_W - padX, 84);

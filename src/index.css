@@ -412,7 +412,7 @@ body {
   font-family: var(--font-display);
   font-size: clamp(2.6rem, 5.6vw, 5.1rem);
   font-weight: 800;
-  line-height: 1.18;
+  line-height: 1.24;
   margin-bottom: 14px;
   text-shadow: 0 8px 34px rgba(2, 5, 14, 0.92);
 }
@@ -799,6 +799,13 @@ body {
 .hq-top-caption {
   text-align: center;
   max-width: 720px;
+  padding: 7px 22px 9px;
+  border-radius: 18px;
+  background: rgba(6, 10, 18, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
 }
 
 .hq-title {
