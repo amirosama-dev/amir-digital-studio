@@ -1,8 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import {
-  Globe,
-  Film,
-  Mic,
   ArrowUpRight,
   Play,
   X,
@@ -10,12 +7,6 @@ import {
   BookOpen,
 } from 'lucide-react';
 import { soundEngine } from '../utils/soundEngine';
-
-const DOOR_ICONS = {
-  websites: Globe,
-  motion: Film,
-  podcast: Mic,
-};
 
 export default function StudioPortals({
   hqData,
@@ -27,30 +18,18 @@ export default function StudioPortals({
   onSelectVideo,
   onJumpToBook,
 }) {
-  const [hoveredDoorId, setHoveredDoorId] = useState(null);
-
   const openDoor = hqData.doors.find((d) => d.id === openDoorId) || null;
 
-  // Sync hover with 3D swinging doors in Scene3D
+  // Listen to direct 3D Raycaster clicks on the 3 glass doors & overhead signs inside AMIR Studio HQ
   useEffect(() => {
-    window.dispatchEvent(
-      new CustomEvent('amir:ui-door-hover', { detail: { id: hoveredDoorId } })
-    );
-  }, [hoveredDoorId]);
-
-  // Listen to direct 3D Raycaster clicks & hovers on the doors inside AMIR Studio HQ
-  useEffect(() => {
-    const on3DHover = (e) => setHoveredDoorId(e.detail?.id ?? null);
     const on3DSelect = (e) => {
       if (e.detail?.id) {
         soundEngine.playClick();
         setOpenDoorId(e.detail.id);
       }
     };
-    window.addEventListener('amir:hq-door-hover', on3DHover);
     window.addEventListener('amir:hq-door-select', on3DSelect);
     return () => {
-      window.removeEventListener('amir:hq-door-hover', on3DHover);
       window.removeEventListener('amir:hq-door-select', on3DSelect);
     };
   }, [setOpenDoorId]);
@@ -80,47 +59,10 @@ export default function StudioPortals({
           <p className="hq-sub">{hqData.desc}</p>
         </div>
 
-        {/* Open Center Window — 100% unobstructed view of the 3 3D Doors + Desk Book */}
+        {/* Open Center Window — 100% unobstructed view of the 3 Clickable 3D Glass Doors & Black Desk Book */}
         <div className="hq-3d-spacer" aria-hidden="true" />
 
         <div className="hq-bottom-strip">
-          <div className="hq-doors-dock" dir="ltr">
-            {hqData.doors.map((door, idx) => {
-              const Icon = DOOR_ICONS[door.id] || Globe;
-              const isHov = hoveredDoorId === door.id;
-              return (
-                <button
-                  key={door.id}
-                  type="button"
-                  className={`hq-door-btn ${isHov ? 'is-hovered' : ''}`}
-                  style={{
-                    '--door-color': door.accent,
-                    '--door-rgb': door.accentRgb,
-                  }}
-                  dir={lang === 'ar' ? 'rtl' : 'ltr'}
-                  onMouseEnter={() => {
-                    soundEngine.playHover();
-                    setHoveredDoorId(door.id);
-                  }}
-                  onMouseLeave={() => setHoveredDoorId(null)}
-                  onClick={() => {
-                    soundEngine.playClick();
-                    setOpenDoorId(door.id);
-                  }}
-                >
-                  <span className="hq-door-ico">
-                    <Icon size={17} />
-                  </span>
-                  <div className="hq-door-meta">
-                    <small>0{idx + 1} • {door.countLabel}</small>
-                    <strong>{door.title}</strong>
-                  </div>
-                  <ArrowUpRight size={15} className="hq-door-arrow" />
-                </button>
-              );
-            })}
-          </div>
-
           <button
             type="button"
             className="hq-book-cue"

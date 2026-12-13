@@ -1159,12 +1159,15 @@ export default function Scene3D({
         raycaster.setFromCamera(pointer, camera);
         const hits = raycaster.intersectObjects(doorClickTargets, false);
         const hitId = hits[0]?.object?.userData?.doorId ?? null;
+        document.body.style.cursor = hitId ? 'pointer' : '';
         if (hitId !== hoveredDoorId) {
           hoveredDoorId = hitId;
           window.dispatchEvent(
             new CustomEvent('amir:hq-door-hover', { detail: { id: hitId } })
           );
         }
+      } else if (document.body.style.cursor === 'pointer') {
+        document.body.style.cursor = '';
       }
     };
 
@@ -1224,6 +1227,7 @@ export default function Scene3D({
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       const aspect = vw / Math.max(1, vh);
+      const isPhonePortrait = vw < 560 && aspect < 0.78;
       const narrow = vw < 920 || aspect < 0.9;
       const isAr = langRef.current === 'ar';
 
@@ -1296,8 +1300,8 @@ export default function Scene3D({
         // ACT 3 & 4: DIVE OVER DESK -> OPEN REAL LEATHER BOOK -> CURL 3D PAGES!
         // -------------------------------------------------------------------
         const arriveT = smoothstep(0.345, 0.44, sp);
-        const bookDiveT = smoothstep(0.56, 0.70, sp);
-        const coverOpenT = smoothstep(0.60, 0.72, sp);
+        const bookDiveT = smoothstep(0.56, 0.69, sp);
+        const coverOpenT = smoothstep(0.58, 0.69, sp);
         const flipT = smoothstep(0.78, 0.91, sp);
 
         // Dynamically grade architectural studio lighting vs balanced zero-glare book reading light!
@@ -1347,36 +1351,40 @@ export default function Scene3D({
         }
 
         // Camera Framing:
-        // 1) HQ View: Shows all 3 real glass studio doors, overhead plaques & walnut desk book cleanly!
-        const hqCamZ = (narrow ? 13.8 : 9.4) + (1 - arriveT) * 2.2;
-        const hqCamY = (narrow ? 1.55 : 1.65) + (1 - arriveT) * 0.85;
-        const hqLookY = narrow ? 0.35 : 0.22;
+        // 1) HQ View: Auto-scales distance by aspect ratio so ALL 3 real glass doors & overhead signs
+        //    fit 100% side-by-side cleanly on Desktop, Split-Pane, Tablet, AND Mobile!
+        const tanHalfFov = Math.tan((22 * Math.PI) / 180);
+        const minHqDistForDoors = 9.4 / (2 * tanHalfFov * Math.max(0.42, aspect)) - 4.2;
+        const baseHqCamZ = Math.max(9.2, Math.min(18.5, minHqDistForDoors));
+        const hqCamZ = baseHqCamZ + (1 - arriveT) * 2.0;
+        const hqCamY = (isPhonePortrait ? 1.45 : 1.55) + (1 - arriveT) * 0.8;
+        const hqLookY = isPhonePortrait ? 0.25 : 0.15;
         const hqLookZ = -2.4;
 
-        // 2) Exact Trigonometrically Framed Overhead Reading View onto the Real Open Leather Book!
-        // Desktop (landscape): frames BOTH open ivory pages simultaneously with walnut desk border!
-        // Mobile (portrait): computes exact distance so the active page fills ~94% of screen width
-        //   without side clipping, tracking smoothly across the spine as the 3D paper page curls!
-        const tanHalfFov = Math.tan((22 * Math.PI) / 180);
-        const desktopD = Math.max(
-          2.96,
-          (PW * 2.24) / (2 * tanHalfFov * Math.max(0.85, aspect))
-        );
-        const mobileD = Math.max(
-          3.15,
-          (PW * 1.06) / (2 * tanHalfFov * Math.max(0.38, aspect))
-        );
+        // 2) Exact Dual Height+Width Trigonometric Book Framing:
+        // Desktop / Laptop / Split-Pane (>=560px): ALWAYS centers full 2-page open book with
+        //   100% of all 4 corners visible between top book bar & bottom incoming call banner!
+        // True Portrait Phone (<560px): cleanly frames active page full-width & glides across spine on turn!
+        const fullBookW = PW * 2.16;
+        const fullBookH = PH * 1.14;
+        const dForHeight = fullBookH / 0.70 / (2 * tanHalfFov);
+        const dForWidth = fullBookW / 0.88 / (2 * tanHalfFov * Math.max(0.5, aspect));
+        const desktopD = Math.max(dForHeight, dForWidth);
 
-        const activeD = narrow ? mobileD : desktopD;
+        const mobileDForH = (PH * 1.18) / 0.66 / (2 * tanHalfFov);
+        const mobileDForW = (PW * 1.12) / 0.90 / (2 * tanHalfFov * Math.max(0.38, aspect));
+        const mobileD = Math.max(mobileDForH, mobileDForW);
+
+        const activeD = isPhonePortrait ? mobileD : desktopD;
         const mobileTrackX = PW * 0.5 * (1 - flipT) - PW * 0.5 * flipT;
 
-        const bookCamX = narrow ? mobileTrackX : 0;
-        const bookCamY = -0.68 + activeD * 0.982;
-        const bookCamZ = 1.44 + activeD * 0.19;
+        const bookCamX = isPhonePortrait ? mobileTrackX : 0;
+        const bookCamY = -0.68 + activeD * 0.992;
+        const bookCamZ = 1.40 + activeD * 0.125;
 
-        const bookLookX = narrow ? mobileTrackX : 0;
+        const bookLookX = isPhonePortrait ? mobileTrackX : 0;
         const bookLookY = -0.68;
-        const bookLookZ = narrow ? 1.48 : 1.44;
+        const bookLookZ = 1.40;
 
         const camX =
           (doorFocusX + mouse.x * (narrow ? 0.14 : 0.42)) * (1 - bookDiveT) +
@@ -1438,6 +1446,7 @@ export default function Scene3D({
 
     return () => {
       cancelAnimationFrame(raf);
+      document.body.style.cursor = '';
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('click', onClick);
       window.removeEventListener('amir:ui-door-hover', onUiDoorHover);

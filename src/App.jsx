@@ -135,17 +135,17 @@ export default function App() {
 
     const phEl = phoneMountRef.current;
     if (phEl) {
-      if (inBook && phone && phone.width > 120 && phone.height > 180) {
+      if (inBook && phone && phone.width > 110 && phone.height > 165) {
         const phAlpha = smoothstep(0.84, 0.93, flipT);
         const vh = window.innerHeight;
         const vw = window.innerWidth;
-        const w = Math.max(242, Math.min(340, phone.width));
-        const h = Math.max(365, Math.min(485, phone.height));
+        const w = Math.max(216, Math.min(340, phone.width));
+        const h = Math.max(330, Math.min(480, phone.height));
         const cx = phone.left + phone.width * 0.5;
         const cy = phone.top + phone.height * 0.5;
         const clampedLeft = Math.max(12, Math.min(vw - w - 12, cx - w * 0.5));
         const maxBottom = vh - (vw < 720 ? 84 : 96);
-        const minTop = vw < 720 ? 116 : 108;
+        const minTop = vw < 720 ? 116 : 112;
         const clampedTop = Math.max(minTop, Math.min(maxBottom - h, cy - h * 0.5));
 
         phEl.style.display = 'flex';

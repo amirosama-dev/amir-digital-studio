@@ -1171,8 +1171,8 @@ body {
   width: 100%;
   height: 100%;
   margin: 0;
-  padding: 8px 9px;
-  border-radius: 30px;
+  padding: 6px 7px;
+  border-radius: 26px;
   background: linear-gradient(155deg, #212836 0%, #0b0f18 52%, #1b2230 100%);
   border: 1.5px solid rgba(207, 169, 102, 0.72);
   box-shadow:
@@ -1181,7 +1181,7 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 6px;
+  gap: 5px;
   overflow: hidden;
 }
 
@@ -1190,14 +1190,14 @@ body {
   min-height: 0;
   overflow-y: auto;
   scrollbar-width: none;
-  padding: 9px 9px;
-  gap: 8px;
+  padding: 7px 7px;
+  gap: 6px;
   justify-content: space-evenly;
 }
 
 .book-wa-pick-label {
   display: block;
-  font-size: 0.64rem;
+  font-size: 0.6rem;
   font-weight: 800;
   color: #e8cfa0;
   opacity: 0.92;
@@ -1208,37 +1208,37 @@ body {
 }
 
 .book-phone-sketch.is-diegetic .book-wa-head {
-  padding: 6px 9px;
+  padding: 5px 8px;
 }
 
 .book-phone-sketch.is-diegetic .book-wa-id img {
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
 }
 
 .book-phone-sketch.is-diegetic .book-wa-bubble {
-  padding: 7px 9px;
-  font-size: 0.71rem;
-  line-height: 1.44;
+  padding: 5px 8px;
+  font-size: 0.65rem;
+  line-height: 1.38;
 }
 
 .book-phone-sketch.is-diegetic .book-wa-chip {
-  padding: 4px 8px;
-  font-size: 0.65rem;
+  padding: 3px 7px;
+  font-size: 0.6rem;
 }
 
 .book-phone-sketch.is-diegetic .book-wa-send-btn {
-  padding: 8px 11px;
-  font-size: 0.76rem;
+  padding: 6px 10px;
+  font-size: 0.71rem;
 }
 
 .book-phone-sketch.is-diegetic .book-phone-dock {
-  padding: 5px 4px;
+  padding: 4px 3px;
 }
 
 .book-phone-sketch.is-diegetic .bp-app {
-  padding: 3px 1px;
-  font-size: 0.53rem;
+  padding: 2px 1px;
+  font-size: 0.49rem;
 }
 
 @media (max-width: 720px) {
