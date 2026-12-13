@@ -17,6 +17,19 @@ html[dir='ltr'] {
   --font-body: 'Space Grotesk', 'Cairo', sans-serif;
 }
 
+/* Prevent broken Arabic cursive ligatures in any mono/tracked tag */
+html[dir='rtl'] .chapter-tag,
+html[dir='rtl'] .hq-door-meta small,
+html[dir='rtl'] .book-chapter-pill,
+html[dir='rtl'] .book-folio-tag,
+html[dir='rtl'] .portal-modal-tag,
+html[dir='rtl'] .portal-card-cat,
+html[dir='rtl'] .call-kicker,
+html[dir='rtl'] .scroll-next-cue {
+  font-family: var(--font-body);
+  letter-spacing: 0 !important;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -783,21 +796,22 @@ body {
 
 .hq-top-caption {
   text-align: center;
-  max-width: 680px;
+  max-width: 720px;
 }
 
 .hq-title {
   font-family: var(--font-display);
-  font-size: clamp(1.45rem, 2.7vw, 2.25rem);
+  font-size: clamp(1.18rem, 1.9vw, 1.55rem);
   font-weight: 800;
-  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.9);
+  line-height: 1.25;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.92);
 }
 
 .hq-sub {
-  margin-top: 5px;
-  font-size: 0.88rem;
+  margin-top: 3px;
+  font-size: 0.8rem;
   color: #ccd6e6;
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.92);
 }
 
 .hq-3d-spacer {
@@ -811,23 +825,23 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
 }
 
 .hq-doors-dock {
   width: 100%;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  gap: 10px;
 }
 
 .hq-door-btn {
   cursor: pointer;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 13px 16px;
-  border-radius: 18px;
+  gap: 10px;
+  padding: 9px 13px;
+  border-radius: 16px;
   background: rgba(8, 12, 22, 0.72);
   border: 1px solid rgba(var(--door-rgb, 0, 240, 255), 0.38);
   backdrop-filter: blur(18px);
@@ -1240,11 +1254,17 @@ html[dir='ltr'] .book-turning-leaf {
 
 .book-page-inner {
   height: 100%;
-  padding: 20px 24px;
+  padding: 18px 22px;
   display: flex;
   flex-direction: column;
-  gap: 11px;
+  gap: 9px;
   overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.book-page-inner::-webkit-scrollbar,
+.book-mobile-face::-webkit-scrollbar {
+  display: none;
 }
 
 .book-page-inner.is-phone-page {
@@ -1671,7 +1691,8 @@ html[dir='ltr'] .book-turning-leaf {
 .book-mobile-flipper {
   position: relative;
   width: 100%;
-  min-height: 465px;
+  height: min(560px, calc(100svh - 210px));
+  min-height: 495px;
   transform-style: preserve-3d;
   transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -1686,14 +1707,15 @@ html[dir='ltr'] .book-turning-leaf {
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   border-radius: 22px;
-  padding: 16px;
+  padding: 13px 14px;
   background: linear-gradient(165deg, rgba(14, 21, 35, 0.96) 0%, rgba(7, 10, 18, 0.98) 100%);
   border: 1.5px solid rgba(232, 207, 160, 0.45);
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 7px;
   overflow-y: auto;
+  scrollbar-width: none;
 }
 
 .book-mobile-face.is-back {
@@ -2168,6 +2190,36 @@ html[dir='rtl'] .sales-chat.is-open {
 /* ========================================================================= */
 /* FULL LAPTOP & MOBILE RESPONSIVENESS                                       */
 /* ========================================================================= */
+/* Compact Desktop Fit for 1280x728 & 1366x768 Laptops */
+@media (max-height: 780px) and (min-width: 901px) {
+  .cinema-layer {
+    padding-top: 72px;
+    padding-bottom: 14px;
+  }
+
+  .book-leather-cover {
+    height: min(510px, calc(100svh - 175px));
+    min-height: 430px;
+  }
+
+  .book-page-inner {
+    padding: 13px 18px;
+    gap: 7px;
+  }
+
+  .book-h2 {
+    font-size: 1.24rem;
+  }
+
+  .book-pillar-row {
+    padding: 7px 10px;
+  }
+
+  .book-showreel-card {
+    max-height: 215px;
+  }
+}
+
 @media (max-width: 900px) {
   .book-3d-desktop {
     display: none;
@@ -2177,10 +2229,74 @@ html[dir='rtl'] .sales-chat.is-open {
     display: block;
   }
 
+  .cinema-layer.book-layer {
+    align-items: flex-start;
+    padding-top: 74px;
+    padding-bottom: 92px;
+  }
+
+  .book-scene-shell {
+    gap: 8px;
+  }
+
+  .book-h2 {
+    font-size: 1.05rem;
+    line-height: 1.28;
+  }
+
+  .book-p {
+    font-size: 0.74rem;
+    line-height: 1.42;
+  }
+
+  .book-pillars-list {
+    gap: 6px;
+  }
+
+  .book-pillar-row {
+    padding: 7px 9px;
+    gap: 8px;
+  }
+
+  .book-pillar-row strong {
+    font-size: 0.76rem;
+  }
+
+  .book-pillar-row p {
+    font-size: 0.68rem;
+    line-height: 1.35;
+  }
+
+  .book-phone-sketch {
+    padding: 7px;
+    gap: 5px;
+    border-radius: 26px;
+  }
+
+  .book-wa-feed {
+    padding: 6px 7px;
+    gap: 5px;
+  }
+
+  .book-wa-bubble {
+    padding: 6px 8px;
+    font-size: 0.66rem;
+  }
+
+  .book-wa-send-btn {
+    padding: 7px 10px;
+    font-size: 0.72rem;
+  }
+
+  .book-phone-dock {
+    padding: 5px 3px;
+  }
+
   .hero-chapter-panel {
     grid-template-columns: 1fr;
-    gap: 16px;
+    gap: 10px;
     text-align: center;
+    padding-bottom: 58px;
   }
 
   .hero-text-col {
@@ -2198,49 +2314,49 @@ html[dir='rtl'] .sales-chat.is-open {
   }
 
   .lanyard-stage {
-    width: 210px;
-    padding-top: 44px;
+    width: 192px;
+    padding-top: 30px;
   }
 
   .lanyard-strap-svg {
-    width: 210px;
-    height: 60px;
+    width: 192px;
+    height: 46px;
   }
 
   .lanyard-card-wrap {
-    width: 202px;
-    height: 266px;
+    width: 186px;
+    height: 232px;
   }
 
   .lanyard-face {
-    padding: 14px 13px 12px;
+    padding: 12px 11px 10px;
   }
 
   .lanyard-avatar-ring {
-    width: 66px;
-    height: 66px;
-    border-radius: 18px;
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
   }
 
   .lanyard-avatar-ring img {
-    border-radius: 15px;
+    border-radius: 13px;
   }
 
   .lanyard-name {
-    font-size: 1.05rem;
+    font-size: 0.96rem;
   }
 
   .lanyard-role {
-    font-size: 0.7rem;
+    font-size: 0.66rem;
   }
 
   .hq-doors-dock {
     grid-template-columns: 1fr;
-    gap: 8px;
+    gap: 7px;
   }
 
   .hq-door-btn {
-    padding: 10px 13px;
+    padding: 8px 12px;
   }
 
   .chapter-rail {
@@ -2262,13 +2378,17 @@ html[dir='rtl'] .sales-chat.is-open {
   }
 
   .hero-display {
-    font-size: clamp(2rem, 8.8vw, 2.8rem);
-    margin-bottom: 10px;
+    font-size: clamp(1.85rem, 8.2vw, 2.55rem);
+    margin-bottom: 8px;
   }
 
   .hero-lead {
-    font-size: 0.86rem;
-    margin-bottom: 14px;
+    font-size: 0.82rem;
+    margin-bottom: 12px;
+  }
+
+  .hero-btn-row {
+    margin-bottom: 12px;
   }
 
   .hero-socials-row {
@@ -2279,33 +2399,47 @@ html[dir='rtl'] .sales-chat.is-open {
   .incoming-call-banner {
     left: auto;
     transform: none;
-    inset-inline-start: 12px;
-    inset-inline-end: 78px;
+    inset-inline-start: 10px;
+    inset-inline-end: 74px;
     width: auto;
     bottom: 14px;
-    padding: 9px 11px;
+    padding: 8px 10px;
+    gap: 8px;
     border-radius: 20px;
     animation: none;
   }
 
+  .call-caller-info {
+    gap: 8px;
+  }
+
   .call-avatar-wrap,
   .call-avatar-wrap img {
-    width: 36px;
-    height: 36px;
-  }
-
-  .call-text-col strong {
-    font-size: 0.8rem;
-  }
-
-  .call-btn.is-decline {
     width: 34px;
     height: 34px;
   }
 
+  .call-kicker {
+    font-size: 0.58rem;
+    white-space: nowrap;
+  }
+
+  .call-text-col strong {
+    font-size: 0.78rem;
+  }
+
+  .call-action-btns {
+    gap: 6px;
+  }
+
+  .call-btn.is-decline {
+    width: 32px;
+    height: 32px;
+  }
+
   .call-btn.is-accept {
-    height: 34px;
-    padding: 0 11px;
-    font-size: 0.76rem;
+    height: 32px;
+    padding: 0 10px;
+    font-size: 0.72rem;
   }
 }

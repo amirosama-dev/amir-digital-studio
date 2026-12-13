@@ -213,8 +213,8 @@ export const CONTENT = {
     },
     hq: {
       tag: 'INSIDE AMIR STUDIO HQ • CAIRO',
-      title: '3 Doors to Our Craft — Tap Any Door to Step Inside',
-      desc: 'Click any 3D door directly on screen (or pick below) to inspect live sites, motion commercials, and podcast productions — or scroll down into the studio book on the desk.',
+      title: '3 Doors to Our Craft — Click Any Door',
+      desc: 'Explore live sites, motion ads & podcasts — or scroll into the studio book on the desk.',
       bookCue: 'Scroll into the Desk Book ↓',
       doors: [
         {
@@ -838,8 +838,8 @@ export const CONTENT = {
     },
     hq: {
       tag: 'داخل مقر شركة AMIR • القاهرة',
-      title: '3 أبواب لمجالاتنا — دوس على أي باب وادخل جواه',
-      desc: 'اضغط على أي باب 3D قدامك مباشرة (أو اختاره من تحت) عشان تستكشف المواقع الحية والإعلانات والبودكاست — أو انزل بالسكرول عشان ندخل جوه الكتاب اللي على المكتب.',
+      title: '3 أبواب لمجالاتنا — اضغط على أي باب',
+      desc: 'استكشف المواقع والإعلانات والبودكاست — أو انزل بالسكرول للكتاب اللي على المكتب.',
       bookCue: 'انزل بالسكرول وافتح الكتاب ↓',
       doors: [
         {
@@ -1005,7 +1005,7 @@ export const CONTENT = {
         {
           id: 'full',
           label: 'نظام المبيعات الكامل',
-          waMsg: 'أهلاً أمير، عايز النظام المتكامل لبراندى (موقع تفاعلي + إعلانات موشن + مساعد مبيعات ذكي 24/7 على واتساب).',
+          waMsg: 'أهلاً أمير، عايز النظام المتكامل لبراندي (موقع تفاعلي + إعلانات موشن + مساعد مبيعات ذكي 24/7 على واتساب).',
         },
       ],
     },

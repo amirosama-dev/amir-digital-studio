@@ -6,7 +6,7 @@ export default function IncomingCallBanner({ visible, onDismiss, lang = 'ar' }) 
 
   const isAr = lang === 'ar';
   const waText = isAr
-    ? 'أهلاً أمير، شوفت موقعك وردّيت على المكالمة — عايز أبدأ مشروع لبراندى!'
+    ? 'أهلاً أمير، شوفت موقعك وردّيت على المكالمة — عايز أبدأ مشروع لبراندي!'
     : 'Hi Amir, I scrolled through your studio site and accepted your call — let’s build for my brand!';
   const waUrl = `https://wa.me/201158169323?text=${encodeURIComponent(waText)}`;
 

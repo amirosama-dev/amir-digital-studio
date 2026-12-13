@@ -175,9 +175,10 @@ function createDoorSignTexture(titleAr, titleEn, accentHex, lang = 'ar') {
   ctx.fillRect(6, 6, 500, 100);
 
   ctx.fillStyle = '#ffffff';
+  ctx.direction = lang === 'ar' ? 'rtl' : 'ltr';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = lang === 'ar' ? '800 38px Cairo, sans-serif' : '800 32px Syne, sans-serif';
+  ctx.font = lang === 'ar' ? '800 34px Cairo, sans-serif' : '800 30px Syne, sans-serif';
   ctx.fillText(lang === 'ar' ? titleAr : titleEn, 256, 58);
 
   const tex = new THREE.CanvasTexture(c);
@@ -280,7 +281,7 @@ export default function Scene3D({ scrollRef, lang = 'ar', openDoorId = null }) {
     langRef.current = lang;
     // Update the 3 overhead 3D door signs immediately when switching AR <-> EN
     const defs = [
-      ['المواقع والمتاجر وQR', 'WEBSITES & QR', '#00f0ff'],
+      ['المواقع والمتاجر و QR', 'WEBSITES & QR', '#00f0ff'],
       ['إعلانات الموشن', 'MOTION ADS', '#e8cfa0'],
       ['الفيديو والبودكاست', 'VIDEO & PODCAST', '#34d399'],
     ];
@@ -331,15 +332,17 @@ export default function Scene3D({ scrollRef, lang = 'ar', openDoorId = null }) {
       return x;
     };
 
-    // Rich 3-point + interior studio lighting
-    const hemi = new THREE.HemisphereLight(0xbbe0ff, 0x0b1020, 0.95);
-    const sunKey = new THREE.DirectionalLight(0xfff5e4, 1.9);
+    // Rich 3-point + architectural studio lighting
+    const hemi = new THREE.HemisphereLight(0xd2ebff, 0x101a2e, 1.35);
+    const sunKey = new THREE.DirectionalLight(0xfff5e4, 2.15);
     sunKey.position.set(8, 10, 10);
-    const cyanRim = new THREE.DirectionalLight(0x00f0ff, 1.35);
+    const cyanRim = new THREE.DirectionalLight(0x00f0ff, 1.65);
     cyanRim.position.set(-8, 4, -5);
-    const deskSpot = new THREE.PointLight(0xe8cfa0, 2.8, 18);
-    deskSpot.position.set(0, 3.2, 2.2);
-    scene.add(hemi, sunKey, cyanRim, deskSpot);
+    const hqLobbyFill = new THREE.PointLight(0xd2e8ff, 4.4, 26);
+    hqLobbyFill.position.set(0, 3.4, 2.2);
+    const deskSpot = new THREE.PointLight(0xffe2ad, 5.2, 16);
+    deskSpot.position.set(0, 2.4, 2.1);
+    scene.add(hemi, sunKey, cyanRim, hqLobbyFill, deskSpot);
 
     // =========================================================================
     // ACT 1: SPACE & PLANET EARTH (0.00 -> 0.36)
@@ -485,43 +488,50 @@ export default function Scene3D({ scrollRef, lang = 'ar', openDoorId = null }) {
 
     const matObsidianWall = track(
       new THREE.MeshStandardMaterial({
-        color: 0x0c1220,
-        metalness: 0.45,
-        roughness: 0.36,
+        color: 0x162236,
+        metalness: 0.35,
+        roughness: 0.52,
       })
     );
     const matMarbleFloor = track(
       new THREE.MeshStandardMaterial({
-        color: 0x090e18,
-        metalness: 0.72,
-        roughness: 0.18,
+        color: 0x101a2c,
+        metalness: 0.58,
+        roughness: 0.24,
       })
     );
     const matTitanium = track(
       new THREE.MeshStandardMaterial({
-        color: 0x1d2638,
-        metalness: 0.86,
-        roughness: 0.24,
+        color: 0x26354d,
+        metalness: 0.68,
+        roughness: 0.28,
+      })
+    );
+    const matDoorPanel = track(
+      new THREE.MeshStandardMaterial({
+        color: 0x1d2b42,
+        metalness: 0.56,
+        roughness: 0.32,
       })
     );
     const matGold = track(
       new THREE.MeshStandardMaterial({
         color: 0xe6c88a,
-        metalness: 0.92,
-        roughness: 0.2,
+        metalness: 0.88,
+        roughness: 0.22,
       })
     );
     const matCyanBeam = track(
       new THREE.MeshBasicMaterial({
         color: 0x00f0ff,
         transparent: true,
-        opacity: 0.85,
+        opacity: 0.45,
       })
     );
 
-    // Architectural Studio Hall Floor, Back Wall & Side Framing Columns
+    // Architectural Studio Hall Floor, Back Wall & Luminous Pilaster Columns
     const floor = new THREE.Mesh(
-      track(new THREE.PlaneGeometry(24, 18)),
+      track(new THREE.PlaneGeometry(26, 20)),
       matMarbleFloor
     );
     floor.rotation.x = -Math.PI * 0.5;
@@ -529,29 +539,37 @@ export default function Scene3D({ scrollRef, lang = 'ar', openDoorId = null }) {
     hqGroup.add(floor);
 
     const backWall = new THREE.Mesh(
-      track(new THREE.BoxGeometry(20, 7.6, 0.3)),
+      track(new THREE.BoxGeometry(22, 8.2, 0.3)),
       matObsidianWall
     );
     backWall.position.set(0, 1.9, -4.6);
     hqGroup.add(backWall);
 
-    // Architectural ceiling light strip
+    // Subtle architectural vertical pilasters framing the 3 studio doors
+    const pilasterGeo = track(new THREE.BoxGeometry(0.18, 5.2, 0.28));
+    [-4.85, -1.58, 1.58, 4.85].forEach((px) => {
+      const col = new THREE.Mesh(pilasterGeo, matTitanium);
+      col.position.set(px, 0.65, -4.35);
+      hqGroup.add(col);
+    });
+
+    // Recessed architectural wall cove accent well below the top navbar
     const ceilingLight = new THREE.Mesh(
-      track(new THREE.BoxGeometry(11.5, 0.08, 0.18)),
+      track(new THREE.BoxGeometry(9.8, 0.045, 0.12)),
       matCyanBeam
     );
-    ceilingLight.position.set(0, 4.35, -2.8);
+    ceilingLight.position.set(0, 2.82, -4.38);
     hqGroup.add(ceilingLight);
 
     // Decorative glowing floor runner strips leading to the 3 doors
-    [-3.45, 0, 3.45].forEach((rx) => {
+    [-3.15, 0, 3.15].forEach((rx) => {
       const strip = new THREE.Mesh(
-        track(new THREE.PlaneGeometry(0.06, 5.4)),
+        track(new THREE.PlaneGeometry(0.06, 5.2)),
         track(
           new THREE.MeshBasicMaterial({
             color: rx === 0 ? 0xe8cfa0 : rx < 0 ? 0x00f0ff : 0x34d399,
             transparent: true,
-            opacity: 0.4,
+            opacity: 0.48,
           })
         )
       );
@@ -564,10 +582,10 @@ export default function Scene3D({ scrollRef, lang = 'ar', openDoorId = null }) {
     const doorConfigs = [
       {
         id: 'websites',
-        x: -3.45,
+        x: -3.15,
         hex: 0x00f0ff,
         cssHex: '#00f0ff',
-        ar: 'المواقع والمتاجر وQR',
+        ar: 'المواقع والمتاجر و QR',
         en: 'WEBSITES & QR',
       },
       {
@@ -580,7 +598,7 @@ export default function Scene3D({ scrollRef, lang = 'ar', openDoorId = null }) {
       },
       {
         id: 'podcast',
-        x: 3.45,
+        x: 3.15,
         hex: 0x34d399,
         cssHex: '#34d399',
         ar: 'الفيديو والبودكاست',
@@ -592,20 +610,20 @@ export default function Scene3D({ scrollRef, lang = 'ar', openDoorId = null }) {
     const doorClickTargets = [];
     doorSignMatsRef.current = [];
 
-    const frameSideGeo = track(new THREE.BoxGeometry(0.24, 3.7, 0.34));
-    const frameTopGeo = track(new THREE.BoxGeometry(2.58, 0.24, 0.38));
-    const leafGeo = track(new THREE.BoxGeometry(2.04, 3.48, 0.12));
-    const signGeo = track(new THREE.PlaneGeometry(2.52, 0.56));
+    const frameSideGeo = track(new THREE.BoxGeometry(0.24, 3.55, 0.34));
+    const frameTopGeo = track(new THREE.BoxGeometry(2.54, 0.24, 0.38));
+    const leafGeo = track(new THREE.BoxGeometry(2.02, 3.34, 0.12));
+    const signGeo = track(new THREE.PlaneGeometry(2.46, 0.54));
 
     doorConfigs.forEach((cfg) => {
       const dWrap = new THREE.Group();
-      dWrap.position.set(cfg.x, 0.0, -4.15);
+      dWrap.position.set(cfg.x, -0.18, -4.15);
 
       const accentMat = track(
         new THREE.MeshStandardMaterial({
           color: cfg.hex,
           emissive: cfg.hex,
-          emissiveIntensity: 0.78,
+          emissiveIntensity: 0.9,
           metalness: 0.4,
           roughness: 0.2,
         })
@@ -613,20 +631,20 @@ export default function Scene3D({ scrollRef, lang = 'ar', openDoorId = null }) {
 
       // Door Arch Frame
       const leftP = new THREE.Mesh(frameSideGeo, matTitanium);
-      leftP.position.set(-1.16, 0, 0);
+      leftP.position.set(-1.14, 0, 0);
       const rightP = new THREE.Mesh(frameSideGeo, matTitanium);
-      rightP.position.set(1.16, 0, 0);
+      rightP.position.set(1.14, 0, 0);
       const topBar = new THREE.Mesh(frameTopGeo, matTitanium);
-      topBar.position.set(0, 1.94, 0);
+      topBar.position.set(0, 1.86, 0);
 
       // Luminous inner glow behind the swinging door
       const innerPortalGlow = new THREE.Mesh(
-        track(new THREE.PlaneGeometry(2.06, 3.48)),
+        track(new THREE.PlaneGeometry(2.04, 3.34)),
         track(
           new THREE.MeshBasicMaterial({
             color: cfg.hex,
             transparent: true,
-            opacity: 0.26,
+            opacity: 0.3,
           })
         )
       );
@@ -634,24 +652,24 @@ export default function Scene3D({ scrollRef, lang = 'ar', openDoorId = null }) {
 
       // Swinging 3D Door Leaf pivoted cleanly on its left hinge
       const hingePivot = new THREE.Group();
-      hingePivot.position.set(-1.02, 0, 0.02);
+      hingePivot.position.set(-1.01, 0, 0.02);
 
-      const doorLeaf = new THREE.Mesh(leafGeo, matTitanium);
-      doorLeaf.position.set(1.02, 0, 0);
+      const doorLeaf = new THREE.Mesh(leafGeo, matDoorPanel);
+      doorLeaf.position.set(1.01, 0, 0);
       doorLeaf.userData = { doorId: cfg.id };
       doorClickTargets.push(doorLeaf);
 
       // Trim rim + metallic handle on door leaf
-      const trimVGeo = track(new THREE.BoxGeometry(0.04, 3.22, 0.15));
+      const trimVGeo = track(new THREE.BoxGeometry(0.045, 3.08, 0.15));
       const trimL = new THREE.Mesh(trimVGeo, accentMat);
       trimL.position.set(0.14, 0, 0);
       const trimR = new THREE.Mesh(trimVGeo, accentMat);
-      trimR.position.set(1.9, 0, 0);
+      trimR.position.set(1.88, 0, 0);
       const handle = new THREE.Mesh(
-        track(new THREE.BoxGeometry(0.06, 0.54, 0.14)),
+        track(new THREE.BoxGeometry(0.07, 0.56, 0.16)),
         matGold
       );
-      handle.position.set(1.76, -0.1, 0.11);
+      handle.position.set(1.74, -0.1, 0.11);
 
       hingePivot.add(doorLeaf, trimL, trimR, handle);
 
@@ -663,12 +681,12 @@ export default function Scene3D({ scrollRef, lang = 'ar', openDoorId = null }) {
       doorSignMatsRef.current.push(signMat);
 
       const signBack = new THREE.Mesh(
-        track(new THREE.BoxGeometry(2.6, 0.62, 0.12)),
+        track(new THREE.BoxGeometry(2.54, 0.6, 0.12)),
         matTitanium
       );
-      signBack.position.set(0, 2.52, 0.08);
+      signBack.position.set(0, 2.38, 0.08);
       const signFace = new THREE.Mesh(signGeo, signMat);
-      signFace.position.set(0, 2.52, 0.15);
+      signFace.position.set(0, 2.38, 0.15);
       signFace.userData = { doorId: cfg.id };
       doorClickTargets.push(signFace);
 
@@ -686,7 +704,7 @@ export default function Scene3D({ scrollRef, lang = 'ar', openDoorId = null }) {
 
     // --- FOREGROUND EXECUTIVE DESK + THE 3D STUDIO BOOK (VISIBLE IN HQ!) ---
     const deskGroup = new THREE.Group();
-    deskGroup.position.set(0, -1.85, 1.55);
+    deskGroup.position.set(0, -1.85, 1.35);
     hqGroup.add(deskGroup);
 
     // Sleek dark obsidian executive desk
@@ -879,10 +897,11 @@ export default function Scene3D({ scrollRef, lang = 'ar', openDoorId = null }) {
       if (inSpace) {
         const diveT = smoothstep(0.14, 0.335, sp);
 
-        // Earth shifts from slight side offset to dead-center as you dive straight in!
-        const baseEarthX = narrow ? 0 : isAr ? -1.45 : 1.45;
+        // Earth shifts cleanly behind the Lanyard side so hero text has razor-sharp contrast,
+        // then centers cleanly as you physically dive straight into Cairo!
+        const baseEarthX = narrow ? 0 : isAr ? -2.25 : 2.25;
         earthGroup.position.x = baseEarthX * (1 - diveT);
-        earthGroup.position.y = (narrow ? 0.3 : 0.05) * (1 - diveT) - diveT * 0.45;
+        earthGroup.position.y = (narrow ? 0.5 : -0.05) * (1 - diveT) - diveT * 0.45;
 
         // Spin gently in space, then align Cairo beacon cleanly toward camera during dive
         const idleRotY = -0.35 + t * 0.08;
@@ -930,27 +949,28 @@ export default function Scene3D({ scrollRef, lang = 'ar', openDoorId = null }) {
         coverPivot.rotation.z = -coverOpenAngle;
 
         // Smooth camera flight:
-        // 1) Glide in through the HQ lobby (z: 10.6 -> 7.6) showing ALL 3 Doors + Desk Book in foreground
-        // 2) Pitch & dive directly down over the 3D Desk Book (z: 7.6 -> 2.85, y: 1.35 -> 2.15)
-        const hqCamZ = (narrow ? 10.6 : 7.8) + (1 - arriveT) * 2.6;
-        const hqCamY = 1.32 + (1 - arriveT) * 1.1;
+        // 1) Glide in through the HQ lobby showing ALL 3 Doors + Signs + Desk Book clearly framed
+        //    between the compact top header and compact bottom 3-door dock (zero overlap!)
+        // 2) Pitch & dive directly down over the 3D Desk Book as the cover hinges open!
+        const hqCamZ = (narrow ? 13.8 : 9.4) + (1 - arriveT) * 2.2;
+        const hqCamY = (narrow ? 1.55 : 1.65) + (1 - arriveT) * 0.85;
 
-        const bookCamZ = 2.75;
-        const bookCamY = 2.05;
+        const bookCamZ = 2.55;
+        const bookCamY = 2.08;
 
         const camX =
-          (doorFocusX + mouse.x * (narrow ? 0.18 : 0.55)) * (1 - bookDiveT) +
-          mouse.x * 0.15 * bookDiveT;
-        const camY = hqCamY * (1 - bookDiveT) + bookCamY * bookDiveT + mouse.y * 0.25 * (1 - bookDiveT);
+          (doorFocusX + mouse.x * (narrow ? 0.16 : 0.45)) * (1 - bookDiveT) +
+          mouse.x * 0.14 * bookDiveT;
+        const camY = hqCamY * (1 - bookDiveT) + bookCamY * bookDiveT + mouse.y * 0.2 * (1 - bookDiveT);
         const camZ = hqCamZ * (1 - bookDiveT) + bookCamZ * bookDiveT;
 
         goalCam.set(camX, camY, camZ);
 
-        // Look straight at the 3 Doors + Desk Book in HQ, then smoothly pitch down directly into the Book!
-        const hqLookY = 0.45;
-        const hqLookZ = -2.8;
+        // Look cleanly at the 3 Doors + Desk Book in HQ, then smoothly pitch down directly into the Book!
+        const hqLookY = narrow ? 0.35 : 0.22;
+        const hqLookZ = -2.4;
         const bookLookY = -0.62;
-        const bookLookZ = 1.55;
+        const bookLookZ = 1.35;
 
         goalLook.set(
           doorFocusX * 0.45 * (1 - bookDiveT),
