@@ -82,15 +82,58 @@ function createStarTexture() {
 /**
  * Generates fine lined gilded paper-edge texture for the sides of the 3D book page stacks.
  */
+/**
+ * Generates a pure matte jet-black architectural fluted slat wall texture (ZERO brown tint!)
+ * with subtle satin charcoal flutes and fine metallic rim lines.
+ */
+function createBlackFlutedWallTexture() {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 512;
+  const ctx = c.getContext('2d');
+
+  ctx.fillStyle = '#080a0f';
+  ctx.fillRect(0, 0, 512, 512);
+
+  const slatCount = 16;
+  const slatW = 512 / slatCount;
+  for (let i = 0; i < slatCount; i++) {
+    const x = i * slatW;
+    const g = ctx.createLinearGradient(x, 0, x + slatW, 0);
+    g.addColorStop(0.0, '#05070a');
+    g.addColorStop(0.16, '#141821');
+    g.addColorStop(0.5, '#1b202b');
+    g.addColorStop(0.84, '#10141c');
+    g.addColorStop(1.0, '#040508');
+    ctx.fillStyle = g;
+    ctx.fillRect(x, 0, slatW - 2, 512);
+
+    // Occasional ultra-fine champagne-titanium hairline accent every 4 flutes
+    if (i % 4 === 0) {
+      ctx.fillStyle = 'rgba(216, 184, 120, 0.34)';
+      ctx.fillRect(x + slatW - 2.5, 0, 1.5, 512);
+    }
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(7, 1.5);
+  tex.anisotropy = 8;
+  return tex;
+}
+
 function createPageEdgeTexture() {
   const c = document.createElement('canvas');
   c.width = 256;
   c.height = 128;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = '#ede3cf';
+  // Luxury black-and-gold gilded book edges matching our obsidian collector's book!
+  ctx.fillStyle = '#191c24';
   ctx.fillRect(0, 0, 256, 128);
   for (let y = 0; y < 128; y += 3) {
-    ctx.fillStyle = y % 6 === 0 ? 'rgba(130, 102, 68, 0.34)' : 'rgba(255, 250, 240, 0.5)';
+    ctx.fillStyle = y % 6 === 0 ? 'rgba(232, 207, 160, 0.52)' : 'rgba(6, 8, 14, 0.85)';
     ctx.fillRect(0, y, 256, 1);
   }
   const tex = new THREE.CanvasTexture(c);
@@ -575,62 +618,62 @@ export default function Scene3D({
     scene.add(hqGroup);
 
     const marbleTex = loadTex('/assets/studio/marble_floor.jpg', { repeat: [6, 5] });
-    const walnutWallTex = loadTex('/assets/studio/walnut_wall.jpg', { repeat: [5, 1.4] });
-    const deskWalnutTex = loadTex('/assets/studio/desk_walnut.jpg', { repeat: [2, 1] });
+    const blackFlutedWallTex = track(createBlackFlutedWallTexture());
     const roomWebTex = loadTex('/assets/studio/room_websites.jpg');
     const roomMotionTex = loadTex('/assets/studio/room_motion.jpg');
     const roomPodcastTex = loadTex('/assets/studio/room_podcast.jpg');
 
-    // Cohesive ArchDaily Night-Luxury Material Grading:
-    // Deep Obsidian Nero Marble + Dark Espresso Smoked Walnut + Rich Aged Chocolate Desk + Brushed Champagne Brass
+    // ALL-BLACK LUXURY OBSIDIAN ARCHITECTURAL HQ (ZERO BROWN WOOD!):
+    // Pitch-Black Nero Marquina Marble + Pure Matte Black Fluted Walls + Sleek Jet-Black Obsidian Desk + Brushed Champagne Gold Trim
     const matMarbleFloor = track(
       new THREE.MeshStandardMaterial({
         map: marbleTex,
-        color: 0x5d6572,
-        metalness: 0.3,
+        color: 0x2c323c,
+        metalness: 0.38,
         roughness: 0.14,
-        envMapIntensity: 0.78,
+        envMapIntensity: 0.9,
       })
     );
     const matWalnutWall = track(
       new THREE.MeshStandardMaterial({
-        map: walnutWallTex,
-        color: 0x6f5949,
-        metalness: 0.12,
-        roughness: 0.56,
-        envMapIntensity: 0.45,
+        map: blackFlutedWallTex,
+        color: 0xffffff,
+        metalness: 0.34,
+        roughness: 0.44,
+        envMapIntensity: 0.85,
       })
     );
     const matDarkBronze = track(
       new THREE.MeshStandardMaterial({
-        color: 0x1e1915,
-        metalness: 0.84,
-        roughness: 0.28,
-        envMapIntensity: 1.0,
+        color: 0x0d1016,
+        metalness: 0.86,
+        roughness: 0.24,
+        envMapIntensity: 1.15,
       })
     );
     const matBrass = track(
       new THREE.MeshStandardMaterial({
-        color: 0xcfa966,
-        metalness: 0.9,
-        roughness: 0.22,
-        envMapIntensity: 1.15,
+        color: 0xd9b878,
+        metalness: 0.92,
+        roughness: 0.2,
+        envMapIntensity: 1.25,
       })
     );
     const matCeiling = track(
       new THREE.MeshStandardMaterial({
-        color: 0x0b0e14,
-        metalness: 0.12,
+        color: 0x05070b,
+        metalness: 0.15,
         roughness: 0.78,
       })
     );
+    // Sleek Jet-Black Satin Architectural Executive Desk (using fine marble/stone micro-vein + deep black matte!)
     const matDeskWood = track(
       new THREE.MeshStandardMaterial({
-        map: deskWalnutTex,
-        color: 0x7b5f4a,
-        metalness: 0.06,
-        roughness: 0.4,
-        envMapIntensity: 0.48,
+        map: marbleTex,
+        color: 0x181c24,
+        metalness: 0.32,
+        roughness: 0.24,
+        envMapIntensity: 0.72,
       })
     );
     const matGlassDoor = track(
@@ -928,70 +971,57 @@ export default function Scene3D({
     const matLeatherSolid = track(
       new THREE.MeshStandardMaterial({
         map: leatherRawTex,
-        color: 0x262a34,
-        roughness: 0.48,
-        metalness: 0.18,
-        envMapIntensity: 1.0,
+        color: 0x0b0e14,
+        roughness: 0.42,
+        metalness: 0.22,
+        envMapIntensity: 0.9,
       })
     );
     const matVelvetInside = track(
       new THREE.MeshStandardMaterial({
-        color: 0x161b26,
-        roughness: 0.85,
-        metalness: 0.05,
+        color: 0x080b10,
+        roughness: 0.88,
+        metalness: 0.04,
       })
     );
     const matPageEdge = track(
       new THREE.MeshStandardMaterial({
         map: pageEdgeTex,
-        roughness: 0.82,
-        metalness: 0.02,
+        roughness: 0.55,
+        metalness: 0.35,
       })
     );
 
-    // Initial book cover & 4 printed paper materials (automatically re-painted once textures load!)
+    // Initial book cover & 4 ULTRA-SHARP UNLIT JET-BLACK BOOK PAGES (MeshBasicMaterial = ZERO glare washout!)
     const tInit = CONTENT[langRef.current] || CONTENT.ar;
     const matCoverEmbossed = track(
       new THREE.MeshStandardMaterial({
         map: buildLeatherCoverTexture(null),
-        roughness: 0.46,
-        metalness: 0.22,
-        envMapIntensity: 0.75,
+        roughness: 0.42,
+        metalness: 0.24,
+        envMapIntensity: 0.85,
       })
     );
-    // Matte archival paper: low envMapIntensity + high roughness guarantees ZERO glare washout & razor-sharp ink!
     const matPage1Story = track(
-      new THREE.MeshStandardMaterial({
+      new THREE.MeshBasicMaterial({
         map: buildPage1StoryTexture(null, tInit.book, langRef.current),
-        roughness: 0.96,
-        metalness: 0.0,
-        envMapIntensity: 0.16,
       })
     );
     const matPage1Media = track(
-      new THREE.MeshStandardMaterial({
+      new THREE.MeshBasicMaterial({
         map: buildPage1MediaTexture(null, null, tInit.book, langRef.current),
-        roughness: 0.95,
-        metalness: 0.0,
-        envMapIntensity: 0.16,
         side: THREE.FrontSide,
       })
     );
     const matPage2Closing = track(
-      new THREE.MeshStandardMaterial({
+      new THREE.MeshBasicMaterial({
         map: buildPage2ClosingTexture(null, tInit.finale, tInit.footer, langRef.current),
-        roughness: 0.96,
-        metalness: 0.0,
-        envMapIntensity: 0.16,
         side: THREE.FrontSide,
       })
     );
     const matPage2PhoneUnderlay = track(
-      new THREE.MeshStandardMaterial({
+      new THREE.MeshBasicMaterial({
         map: buildPage2PhoneUnderlayTexture(null, tInit.book, langRef.current),
-        roughness: 0.96,
-        metalness: 0.0,
-        envMapIntensity: 0.16,
       })
     );
 
@@ -1020,7 +1050,7 @@ export default function Scene3D({
       };
       img.src = src;
     };
-    loadImg('/assets/studio/book_paper.jpg', 'paper');
+    loadImg('/assets/studio/book_leather.jpg', 'paper');
     loadImg('/assets/studio/book_leather.jpg', 'leather');
     loadImg('/assets/showreel_thumb.webp', 'showreel');
 
